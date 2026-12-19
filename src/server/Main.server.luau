@@ -35,7 +35,12 @@ local function refresh(pl, p)
 	)
 	pl:SetAttribute("Down", p.down)
 	pl:SetAttribute("Job", if p.job then math.ceil(p.job.at - run.clock) else nil)
-	pl:SetAttribute("Lift", D.known[pl.UserId] == true)
+	local known = D.known[pl.UserId] or {}
+	pl:SetAttribute("Lift", known.Lift == true)
+	pl:SetAttribute("Evacuated", p.evacuated)
+	pl:SetAttribute("Saved", if p.saved then C.items[p.saved][1] else nil)
+	pl:SetAttribute("Med", (p.bag.kit or 0) > 0)
+	pl:SetAttribute("Survivor", known.Survivor == true)
 end
 local function stand(pl)
 	local h = pl.Character and pl.Character:FindFirstChildOfClass("Humanoid")
@@ -58,7 +63,7 @@ local function bind(obj, label, title, a, k)
 	prompt.ActionText = label
 	prompt.RequiresLineOfSight = false
 	prompt.MaxActivationDistance = 8
-	prompt.HoldDuration = if a == "revive" then 2 else 0.32
+	prompt.HoldDuration = if a == "revive" or a == "exit" then 2 else 0.32
 	prompt.Parent = obj
 	prompt.Triggered:Connect(function(pl)
 		local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
@@ -66,6 +71,7 @@ local function bind(obj, label, title, a, k)
 		if
 			session ~= run
 			or not obj:IsDescendantOf(workspace)
+			or not prompt.Enabled
 			or not hr
 			or not p
 			or (hr.Position - obj.Position).Magnitude > 9
@@ -88,7 +94,11 @@ local function bind(obj, label, title, a, k)
 			if a == "take" then
 				obj:Destroy()
 			elseif a == "story" then
-				D.unlock(pl.UserId)
+				D.unlock(pl.UserId, C.story[run.day].flag)
+			elseif a == "exit" then
+				D.unlock(pl.UserId, "Survivor")
+				hr.Anchored = true
+				pl.Character:PivotTo(CFrame.new(0, 25, 0))
 			elseif a == "revive" then
 				stand(k)
 			end
@@ -104,7 +114,7 @@ local function hit(hr, dmg)
 	end
 	local p = run.players[pl.UserId]
 	local h = hr.Parent:FindFirstChildOfClass("Humanoid")
-	if not p or not h or p.down then
+	if not p or not h or p.down or p.evacuated then
 		return
 	end
 	h.Health = math.max(1, h.Health - dmg)
@@ -167,12 +177,15 @@ local function join(pl)
 	task.spawn(D.load, pl.UserId)
 	pl.CharacterAdded:Connect(function(ch)
 		local hr = ch:WaitForChild("HumanoidRootPart", 10)
-		if not hr then
+		if not hr or ch ~= pl.Character then
 			return
 		end
 		ch:PivotTo(CFrame.new(0, 4, 46))
 		local current = run.players[pl.UserId]
-		if current and current.down then
+		if current and current.evacuated then
+			hr.Anchored = true
+			ch:PivotTo(CFrame.new(0, 25, 0))
+		elseif current and current.down then
 			local h = ch:WaitForChild("Humanoid")
 			h.WalkSpeed = 0
 			h.JumpHeight = 0
@@ -210,12 +223,16 @@ while true do
 	run.clock += dt * speed
 	run.left -= dt * speed
 	local up = 0
+	local active = 0
 	for _, pl in online do
 		local p = run.players[pl.UserId]
 		if not p then
 			continue
 		end
-		if not p.down then
+		if not p.evacuated then
+			active += 1
+		end
+		if not p.down and not p.evacuated then
 			up += 1
 		end
 		if run:finish(p) then
@@ -223,7 +240,12 @@ while true do
 		end
 		refresh(pl, p)
 	end
-	if up == 0 then
+	if active == 0 then
+		lost = 0
+		start()
+		tell("Эвакуация завершена · новый забег")
+		continue
+	elseif up == 0 then
 		lost += dt
 		if lost > 6 then
 			lost = 0
@@ -239,8 +261,8 @@ while true do
 		if run.night then
 			threats(world, run, hit)
 			tell(
-				if run.day == 5
-					then "Грузовой лифт · этаж −1"
+				if C.story[run.day]
+					then C.story[run.day].hint
 					elseif run.day < 3 then "Тихая ночь · ищите реле"
 					elseif
 						run.alarm
@@ -251,10 +273,23 @@ while true do
 			for _, pl in online do
 				stand(pl)
 			end
-			tell("Рассвет · магазины пополнены")
+			tell(
+				if run.day == 16
+					then "Выезд у лифта открыт · можно остаться"
+					else "Рассвет · магазины пополнены"
+			)
 		end
 	end
 	world.update()
+	workspace:SetAttribute(
+		"Goal",
+		if run.night and C.story[run.day]
+			then C.story[run.day].hint
+			elseif
+				run.exitOpen
+			then "Выезд у лифта открыт · можно остаться"
+			else nil
+	)
 	workspace:SetAttribute("Night", run.night)
 	workspace:SetAttribute("Day", run.day)
 	workspace:SetAttribute("Left", math.ceil(run.left))

@@ -57,5 +57,25 @@ return {
 		Listener = { speed = 12, damage = 35, color = "93FFED" },
 	},
 	waves = { { from = 3, kind = "Watcher" }, { from = 4, kind = "Listener" } },
-	story = { night = 5, unlock = "Lift", reward = "core" },
+	stations = { "salvage", "restore", "alarm" },
+	story = {
+		[5] = {
+			flag = "Lift",
+			reward = "core",
+			hint = "01 · вызовите грузовой лифт",
+			text = "Пропуск −1 · внизу осталась смена",
+		},
+		[10] = {
+			flag = "Signal",
+			reward = "sensor",
+			hint = "01 · направьте лифт к диспетчеру",
+			text = "Смена спасена · выезд через 5 ночей",
+		},
+		[15] = {
+			flag = "Exit",
+			reward = "kit",
+			hint = "01 · откройте выезд у лифта",
+			text = "Выезд открыт · выберите путь у лифта",
+		},
+	},
 }

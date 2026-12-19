@@ -70,7 +70,7 @@ local function spawnEnemy(world, run, kind, hit)
 			for _, pl in Players:GetPlayers() do
 				local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
 				local p = run.players[pl.UserId]
-				if not hr or not p or p.down then
+				if not hr or not p or p.down or p.evacuated then
 					continue
 				end
 				local d = (hr.Position - body.Position).Magnitude

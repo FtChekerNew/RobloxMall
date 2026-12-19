@@ -7,6 +7,9 @@ function Run.new(map)
 		map = map,
 		players = {},
 		money = 0,
+		clock = 0,
+		exitOpen = false,
+		signal = false,
 		armor = 0,
 		alarm = false,
 		night = false,
@@ -19,7 +22,7 @@ function Run.new(map)
 end
 function Run:join(id)
 	self.players[id] = self.players[id]
-		or { bag = {}, down = false, claimed = false, online = true }
+		or { bag = {}, down = false, claimed = {}, evacuated = false, online = true }
 	self.players[id].online = true
 	return self.players[id]
 end
@@ -34,6 +37,9 @@ function Run:phase()
 	self.left = if self.night then C.night else C.day
 	if not self.night then
 		self.day += 1
+		if self.day >= 16 then
+			self.exitOpen = true
+		end
 		for _, p in self.players do
 			if p.down then
 				for k, n in p.bag do
@@ -57,7 +63,7 @@ function Run:finish(p)
 	return false
 end
 function Run:act(p, a, k)
-	if self.ended or not p.online then
+	if self.ended or not p.online or p.evacuated then
 		return "Забег окончен"
 	end
 	if p.down then
@@ -130,16 +136,43 @@ function Run:act(p, a, k)
 		add(p, "sensor", -1)
 		self.alarm = true
 		return "Датчик включён"
+	elseif a == "stash" then
+		local item = if p.selected and has(p, p.selected) then p.selected else nil
+		local saved = p.saved
+		if not saved and not item then
+			return "Нечего положить"
+		end
+		if saved then
+			add(p, saved, 1)
+		end
+		if item and item ~= saved then
+			add(p, item, -1)
+			p.saved = item
+		else
+			p.saved = nil
+		end
+		return if p.saved then "В сейфе · " .. C.items[p.saved][1] else "Сейф пуст"
 	elseif a == "story" then
-		if not self.night or self.day ~= C.story.night then
-			return "Лифт откроется в ночь 5"
+		local event = C.story[self.day]
+		if not self.night or not event then
+			return "Лифт не отвечает"
 		end
-		if p.claimed then
-			return "Пропуск уже получен"
+		if p.claimed[self.day] then
+			return "Награда уже получена"
 		end
-		p.claimed = true
-		add(p, C.story.reward, 1)
-		return "Этаж −1 · пропуск и реле", true
+		p.claimed[self.day] = true
+		add(p, event.reward, 1)
+		if event.flag == "Signal" and not self.signal then
+			self.signal = true
+			self.armor = math.min(150, self.armor + 50)
+		end
+		return event.text, true
+	elseif a == "exit" then
+		if not self.exitOpen then
+			return "Дождитесь рассвета"
+		end
+		p.evacuated = true
+		return "Эвакуация · смена завершена", true
 	elseif a == "revive" then
 		if k and k.down and k.online then
 			k.down = false

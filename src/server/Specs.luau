@@ -71,5 +71,46 @@ return function()
 	b.down = true
 	r:act(a, "revive", b)
 	assert(not b.down, "Specs check 1671")
-	return "PASS 64 seeds / " .. n .. " layouts / economy / loot / lift / revive"
+	b.bag.wire = 3
+	b.down = true
+	r:phase()
+	r:phase()
+	assert(b.bag.wire == 1 and not b.down, "dawn penalty")
+	b.bag.wire = 3
+	b.down = true
+	b.online = false
+	r:act(a, "revive", b)
+	assert(b.down and r:join(2) == b, "offline")
+	r:act(a, "revive", b)
+	local _, again = r:act(a, "revive", b)
+	assert(not again and not b.down, "duplicate revive")
+	r:phase()
+	r:phase()
+	assert(b.bag.wire == 3, "rescued bag")
+	b.selected = "wire"
+	r:act(b, "stash")
+	assert(b.bag.wire == 2 and b.saved == "wire", "deposit")
+	b.selected = nil
+	r:act(b, "stash")
+	assert(b.bag.wire == 3 and not b.saved, "withdraw")
+	r.day = 10
+	r:phase()
+	r:act(a, "story")
+	r:act(a, "story")
+	assert(a.bag.sensor == 1 and r.signal, "signal")
+	r:phase()
+	r.day = 15
+	r:phase()
+	r:act(a, "story")
+	r:act(a, "exit")
+	assert(not a.evacuated, "early exit")
+	r:phase()
+	r:act(a, "exit")
+	assert(a.evacuated and not b.evacuated and r.exitOpen, "personal exit")
+	r:phase()
+	r:phase()
+	assert(r.day == 17 and r.exitOpen, "endless")
+	return "PASS 64 seeds / "
+		.. n
+		.. " layouts / economy / loot / lift / revive / locker / story / endless"
 end

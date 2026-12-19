@@ -48,17 +48,23 @@ while task.wait(0.2) do
 	)
 	local job = pl:GetAttribute("Job")
 	bag.Text = if pl:GetAttribute("Down")
-		then "Подняться · аптечка"
+		then (if pl:GetAttribute("Med")
+			then "Подняться · аптечка"
+			else "Нужна помощь")
 		else pl:GetAttribute("Item") or "Рюкзак"
-	hint.Text = if workspace:GetServerTimeNow() - (pl:GetAttribute("Stamp") or 0) < 5
+	hint.Text = if pl:GetAttribute("Evacuated")
+		then "Вы спаслись · команда ещё внутри"
+		elseif
+			workspace:GetServerTimeNow() - (pl:GetAttribute("Stamp") or 0) < 5
 		then pl:GetAttribute("Notice") or ""
 		elseif job then "Верстак · " .. job .. " с"
-		elseif
-			workspace:GetAttribute("Night") and get("Day") == 5
-		then "Найдите грузовой лифт на 01"
+		elseif workspace:GetAttribute("Goal") then workspace:GetAttribute("Goal")
 		elseif
 			sec < 25 and not workspace:GetAttribute("Night")
 		then "Закрытие · вернитесь к ставням"
+		elseif pl:GetAttribute("Saved") and sec % 10 < 4 then "Сейф · " .. pl:GetAttribute(
+			"Saved"
+		)
 		else "Торговец 02 · " .. get("Market") .. (if pl:GetAttribute("Lift")
 			then "   /   Пропуск −1"
 			else "")

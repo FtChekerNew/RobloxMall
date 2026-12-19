@@ -5,6 +5,14 @@ local V = Vector3.new
 local CF = CFrame.new
 local M = Enum.Material
 local cream, dark, teal, gold, white = "E3DAC5", "192E36", "176A70", "FFAC48", "FFF3D5"
+local function ingredients(items)
+	local list = {}
+	for key, n in items do
+		table.insert(list, C.items[key][1] .. (if n > 1 then " ×" .. n else ""))
+	end
+	table.sort(list)
+	return table.concat(list, " + ")
+end
 local function build(run, bind)
 	local root = Instance.new("Model")
 	root.Name = "Meridian"
@@ -185,6 +193,12 @@ local function build(run, bind)
 		-side * math.pi / 2
 	)
 	bind(lift, "Вызвать", "Лифт −1", "story")
+	local boarding = part("Boarding", -side * 34.8, 3, 10, 1.6, 6, 5, teal)
+	sign("ВЫЕЗД", -side * 33.9, 5, 10, 5, 1.5, dark, 1, gold, -side * math.pi / 2)
+	bind(boarding, "Эвакуироваться", "После ночи 15", "exit")
+	local locker = part("Locker", -14, 3, 47, 5, 6, 3, teal, M.Metal)
+	sign("СЕЙФ", -14, 5, 45.4, 4, 1.5, dark, 1, gold)
+	bind(locker, "Обменять", "Один личный слот", "stash")
 	local function shelf(x, y, z, id, col)
 		part("Shelf", x, y + 3, z, 7, 6, 0.45, dark)
 		for j = 0, 2 do
@@ -290,19 +304,19 @@ local function build(run, bind)
 				table.insert(spots, { x = x + (i - 2) * 6, y = y + 4, z = s * 54, item = item })
 			end
 		else
-			for i, key in { "salvage", "restore", "alarm" } do
+			for _, d in { -1, 1 } do
+				sign("01", d * 10, 6.6, 39.2, 5.5, 4, teal, 1, white)
+				sign("УБЕЖИЩЕ", d * 10, 3.8, 39.2, 5.5, 1.35, dark, 1, gold)
+			end
+			for i, key in C.stations do
 				local bx = (i - 2) * 6
 				local b = part("Bench", bx, 4, 54, 4, 1.5, 2, dark)
 				local recipe = C.recipes[key]
 				sign(recipe.label, bx, 4, 52.95, 4, 1.2, dark, 1, gold)
 				bind(
 					b,
-					recipe.label,
-					({
-						"Радио → 2 провода",
-						"Радио + провод → приёмник",
-						"2 провода → датчик",
-					})[i],
+					recipe.label .. " · " .. recipe.time .. " с",
+					ingredients(recipe.need) .. " → " .. ingredients(recipe.give),
 					"craft",
 					key
 				)
@@ -366,6 +380,13 @@ local function build(run, bind)
 	drops.Parent = root
 	local function phase()
 		local night = run.night
+		if boarding:FindFirstChild("exit") then
+			boarding.exit.Enabled = run.exitOpen
+		end
+		boarding.Color = Color3.fromHex(if run.exitOpen then gold else teal)
+		if lift:FindFirstChild("story") then
+			lift.story.Enabled = night and C.story[run.day] ~= nil
+		end
 		L.ExposureCompensation = if night then -0.5 else -0.8
 		L.ClockTime = if night then 1 else 14
 		L.Ambient = Color3.fromRGB(

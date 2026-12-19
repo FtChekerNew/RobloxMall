@@ -6,7 +6,7 @@ local store = if not studio
 	else nil
 local D = { known = {}, dirty = {}, busy = {} }
 function D.load(id)
-	if not store or D.known[id] then
+	if not store then
 		return
 	end
 	for i = 1, 3 do
@@ -14,7 +14,13 @@ function D.load(id)
 			return store:GetAsync("u" .. id)
 		end)
 		if ok then
-			D.known[id] = D.known[id] or (v and v.Lift == true)
+			local known = D.known[id] or {}
+			for _, flag in { "Lift", "Signal", "Exit", "Survivor" } do
+				if v and v[flag] == true then
+					known[flag] = true
+				end
+			end
+			D.known[id] = known
 			return
 		end
 		task.wait(i)
@@ -26,29 +32,40 @@ function D.flush(id)
 		return
 	end
 	D.busy[id] = true
+	local pending = D.dirty[id]
 	for i = 1, 3 do
 		local ok = pcall(function()
 			store:UpdateAsync("u" .. id, function(old)
 				local data = old or {}
-				data.Lift = true
+				for key in pending do
+					data[key] = true
+				end
 				return data
 			end)
 		end)
 		if ok then
-			D.dirty[id] = nil
+			if D.dirty[id] == pending then
+				D.dirty[id] = nil
+			end
 			break
 		end
 		task.wait(i)
 	end
 	D.busy[id] = nil
 	if D.dirty[id] then
-		warn("Discovery pending retry")
+		if D.dirty[id] ~= pending then
+			task.defer(D.flush, id)
+		else
+			warn("Discovery pending retry")
+		end
 	end
 end
-function D.unlock(id)
-	D.known[id] = true
+function D.unlock(id, flag)
+	local flags = table.clone(D.known[id] or {})
+	flags[flag] = true
+	D.known[id] = flags
 	if store then
-		D.dirty[id] = true
+		D.dirty[id] = flags
 		task.spawn(D.flush, id)
 	end
 end
