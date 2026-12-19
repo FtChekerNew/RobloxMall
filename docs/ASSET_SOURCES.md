@@ -12,3 +12,5 @@
 | [Poly Haven](https://polyhaven.com/license) | HDRI, материалы и модели, ассеты CC0. |
 | [ambientCG](https://docs.ambientcg.com/license/) | PBR-материалы и другие ассеты, CC0 1.0. |
 | [Studio Assistant](https://create.roblox.com/docs/assistant/guide) | Панель доступна. Возможности изучены по документации, запросы генерации не отправлялись. |
+
+Меридиан 0.1 — собственные геометрические модули World.luau и Threats.luau, встроенные материалы и шрифты Studio. Кадры before/after и phone сняты в Studio Play. Внешние модели не загружались.

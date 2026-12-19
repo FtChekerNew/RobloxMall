@@ -1,0 +1,51 @@
+-- Studio Play Server only. Pause with TestSpeed=0 during daytime, one test player.
+local src = game.ServerScriptService.MallServer
+local build = require(src.World)
+local make = require(src.Layout)
+local Run = require(src.Run)
+local path = game:GetService("PathfindingService")
+	:CreatePath({ AgentCanJump = false, AgentRadius = 2 })
+local old = workspace.Meridian
+local hr = game.Players:GetPlayers()[1].Character.HumanoidRootPart
+local anchored = hr.Anchored
+local cf = hr.CFrame
+hr.Anchored = true
+hr.CFrame = CFrame.new(0, 60, 0)
+old.Parent = game.ServerStorage
+local count = 0
+local failures = {}
+local active
+local ok, err = pcall(function()
+	for i = 1, 20 do
+		local map = make.generate(i)
+		local world = build(Run.new(map), function() end)
+		world.update()
+		active = world.root
+		task.wait(1)
+		local base = Vector3.new(0, 3, 46)
+		local goals = {
+			map.nodes[map.vendor] + Vector3.new(-map.side * 17, 3, 0),
+			Vector3.new(-map.side * 30, 3, 0),
+		}
+		for _, p in active.Goods:GetChildren() do
+			table.insert(goals, p.Position - Vector3.new(0, 1, math.sign(p.Position.Z) * 4))
+		end
+		for j, g in goals do
+			for _, reverse in { false, true } do
+				path:ComputeAsync(if reverse then g else base, if reverse then base else g)
+				count += 1
+				if path.Status ~= Enum.PathStatus.Success then
+					table.insert(failures, i .. "/" .. j .. "/" .. tostring(reverse))
+				end
+			end
+		end
+		active:Destroy()
+	end
+end)
+if active then
+	active:Destroy()
+end
+old.Parent = workspace
+hr.CFrame = cf
+hr.Anchored = anchored
+return { ok, err or "", count, #failures, table.concat(failures, ","):sub(1, 280) }

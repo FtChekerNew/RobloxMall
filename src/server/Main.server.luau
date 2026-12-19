@@ -1,0 +1,264 @@
+--!nonstrict
+local Players = game:GetService("Players")
+local studio = game:GetService("RunService"):IsStudio()
+local C = require(script.Parent.Catalog)
+local Run = require(script.Parent.Run)
+local Layout = require(script.Parent.Layout)
+local build = require(script.Parent.World)
+local threats = require(script.Parent.Threats)
+local D = require(script.Parent.Discoveries)
+local run, world
+local function message(pl, t)
+	pl:SetAttribute("Notice", t)
+	pl:SetAttribute("Stamp", workspace:GetServerTimeNow())
+end
+local function tell(t)
+	for _, pl in Players:GetPlayers() do
+		message(pl, t)
+	end
+end
+local function refresh(pl, p)
+	local keys = {}
+	for k, n in p.bag do
+		if n > 0 then
+			table.insert(keys, k)
+		end
+	end
+	table.sort(keys)
+	if not table.find(keys, p.selected) then
+		p.selected = keys[1]
+	end
+	local k = p.selected
+	pl:SetAttribute(
+		"Item",
+		if k then C.items[k][1] .. " ×" .. p.bag[k] .. "  ›" else "Рюкзак пуст"
+	)
+	pl:SetAttribute("Down", p.down)
+	pl:SetAttribute("Job", if p.job then math.ceil(p.job.at - run.clock) else nil)
+	pl:SetAttribute("Lift", D.known[pl.UserId] == true)
+end
+local function stand(pl)
+	local h = pl.Character and pl.Character:FindFirstChildOfClass("Humanoid")
+	if h then
+		h.WalkSpeed = 16
+		h.JumpPower = 50
+		h.JumpHeight = 7.2
+		h.Health = h.MaxHealth
+		local q = h.RootPart and h.RootPart:FindFirstChild("Help")
+		if q then
+			q:Destroy()
+		end
+	end
+end
+local function bind(obj, label, title, a, k)
+	local session = run
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = if a == "revive" then "Help" else a
+	prompt.ObjectText = title
+	prompt.ActionText = label
+	prompt.RequiresLineOfSight = false
+	prompt.MaxActivationDistance = 8
+	prompt.HoldDuration = if a == "revive" then 2 else 0.32
+	prompt.Parent = obj
+	prompt.Triggered:Connect(function(pl)
+		local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+		local p = session.players[pl.UserId]
+		if
+			session ~= run
+			or not obj:IsDescendantOf(workspace)
+			or not hr
+			or not p
+			or (hr.Position - obj.Position).Magnitude > 9
+			or os.clock() < (p.cool or 0)
+		then
+			return
+		end
+		p.cool = os.clock() + 0.4
+		local key = k
+		if a == "sell" then
+			key = p.selected
+		elseif a == "revive" then
+			key = run.players[k.UserId]
+		end
+		if a == "revive" and not key then
+			return
+		end
+		local result, ok = run:act(p, a, key)
+		if ok then
+			if a == "take" then
+				obj:Destroy()
+			elseif a == "story" then
+				D.unlock(pl.UserId)
+			elseif a == "revive" then
+				stand(k)
+			end
+		end
+		message(pl, result)
+		refresh(pl, p)
+	end)
+end
+local function hit(hr, dmg)
+	local pl = Players:GetPlayerFromCharacter(hr.Parent)
+	if not pl then
+		return
+	end
+	local p = run.players[pl.UserId]
+	local h = hr.Parent:FindFirstChildOfClass("Humanoid")
+	if not p or not h or p.down then
+		return
+	end
+	h.Health = math.max(1, h.Health - dmg)
+	if h.Health <= 1 then
+		p.down = true
+		h.WalkSpeed = 0
+		h.JumpPower = 0
+		h.JumpHeight = 0
+		bind(hr, "Поднять", pl.DisplayName, "revive", pl)
+		tell(pl.DisplayName .. " нужна помощь!")
+	end
+end
+local event = Instance.new("RemoteEvent")
+event.Name = "Bag"
+event.Parent = game:GetService("ReplicatedStorage")
+event.OnServerEvent:Connect(function(pl)
+	local p = run.players[pl.UserId]
+	if not p or os.clock() < (p.nextTap or 0) then
+		return
+	end
+	p.nextTap = os.clock() + 0.2
+	if p.down then
+		message(pl, run:act(p, "recover"))
+		if not p.down then
+			stand(pl)
+		end
+	else
+		local ks = {}
+		for k, n in p.bag do
+			if n > 0 then
+				table.insert(ks, k)
+			end
+		end
+		table.sort(ks)
+		if #ks > 0 then
+			p.selected = ks[(table.find(ks, p.selected) or 0) % #ks + 1]
+		end
+	end
+	refresh(pl, p)
+end)
+local function start()
+	if world then
+		run.ended = true
+		world.root:Destroy()
+	end
+	local seed = if studio then workspace:GetAttribute("TestSeed") else nil
+	run = Run.new(Layout.generate(seed or math.random(1, 999999)))
+	run.clock = 0
+	workspace:SetAttribute("Seed", run.map.seed)
+	world = build(run, bind)
+	for _, pl in Players:GetPlayers() do
+		run:join(pl.UserId)
+		task.spawn(function()
+			pl:LoadCharacterAsync()
+		end)
+	end
+end
+local function join(pl)
+	local p = run:join(pl.UserId)
+	task.spawn(D.load, pl.UserId)
+	pl.CharacterAdded:Connect(function(ch)
+		local hr = ch:WaitForChild("HumanoidRootPart", 10)
+		if not hr then
+			return
+		end
+		ch:PivotTo(CFrame.new(0, 4, 46))
+		local current = run.players[pl.UserId]
+		if current and current.down then
+			local h = ch:WaitForChild("Humanoid")
+			h.WalkSpeed = 0
+			h.JumpHeight = 0
+			h.JumpPower = 0
+			bind(hr, "Поднять", pl.DisplayName, "revive", pl)
+		end
+	end)
+	refresh(pl, p)
+end
+Players.PlayerAdded:Connect(join)
+start()
+for _, pl in Players:GetPlayers() do
+	join(pl)
+end
+Players.PlayerRemoving:Connect(function(pl)
+	local p = run.players[pl.UserId]
+	if p then
+		p.online = false
+	end
+	task.spawn(D.flush, pl.UserId)
+end)
+if studio then
+	task.spawn(function()
+		workspace:SetAttribute("Tests", require(script.Parent.Specs)())
+	end)
+end
+local lost = 0
+while true do
+	local dt = task.wait(0.2)
+	local online = Players:GetPlayers()
+	if #online == 0 then
+		continue
+	end
+	local speed = if studio then math.clamp(workspace:GetAttribute("TestSpeed") or 1, 0, 100) else 1
+	run.clock += dt * speed
+	run.left -= dt * speed
+	local up = 0
+	for _, pl in online do
+		local p = run.players[pl.UserId]
+		if not p then
+			continue
+		end
+		if not p.down then
+			up += 1
+		end
+		if run:finish(p) then
+			message(pl, "Заказ готов")
+		end
+		refresh(pl, p)
+	end
+	if up == 0 then
+		lost += dt
+		if lost > 6 then
+			lost = 0
+			start()
+			tell("Команда пала · новый забег")
+		end
+	else
+		lost = 0
+	end
+	if run.left <= 0 and up > 0 then
+		run:phase()
+		world.phase()
+		if run.night then
+			threats(world, run, hit)
+			tell(
+				if run.day == 5
+					then "Грузовой лифт · этаж −1"
+					elseif run.day < 3 then "Тихая ночь · ищите реле"
+					elseif
+						run.alarm
+					then "Датчик · движение у северного входа"
+					else "ТЦ закрыт"
+			)
+		else
+			for _, pl in online do
+				stand(pl)
+			end
+			tell("Рассвет · магазины пополнены")
+		end
+	end
+	world.update()
+	workspace:SetAttribute("Night", run.night)
+	workspace:SetAttribute("Day", run.day)
+	workspace:SetAttribute("Left", math.ceil(run.left))
+	workspace:SetAttribute("Cash", run.money)
+	workspace:SetAttribute("Armor", run.armor)
+	workspace:SetAttribute("Market", if run.map.vendor == "north" then "Север" else "Юг")
+end

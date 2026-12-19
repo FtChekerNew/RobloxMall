@@ -7,3 +7,5 @@
 - Для графики используй [ART_QUALITY.md](ART_QUALITY.md). Записывай происхождение ассетов в [реестр](docs/ASSET_SOURCES.md).
 - Загружай навыки по [SKILLS.md](SKILLS.md). Фиксируй выполненные проверки в [PROGRESS.md](PROGRESS.md) и точку продолжения в [HANDOFF.md](HANDOFF.md).
 - Публикация, загрузка ассетов и платные операции требуют отдельного задания.
+
+Начни с [HANDOFF.md](HANDOFF.md). Приоритет у [MASTER_PROMPT.txt](MASTER_PROMPT.txt), [message.txt](message.txt) описывает перспективу.

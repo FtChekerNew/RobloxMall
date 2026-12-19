@@ -1,0 +1,75 @@
+--!nonstrict
+local Layout = require(script.Parent.Layout)
+local Run = require(script.Parent.Run)
+return function()
+	local variants = {}
+	for seed = 1, 64 do
+		local m = Layout.generate(seed)
+		local function fingerprint(map)
+			local s = map.side .. map.vendor .. map.offer .. map.markup
+			for _, r in map.rooms do
+				s ..= r.id .. r.x .. r.z .. r.y
+			end
+			return s
+		end
+		assert(
+			not m.fallback
+				and Layout.valid(m)
+				and fingerprint(m) == fingerprint(Layout.generate(seed)),
+			`seed {seed}`
+		)
+		variants[fingerprint(m)] = true
+		table.remove(m.edges)
+		assert(not Layout.valid(m), "Specs check 554")
+	end
+	local n = 0
+	for _ in variants do
+		n += 1
+	end
+	assert(n > 20, "Specs check 637")
+	local r = Run.new(Layout.generate(1))
+	r.clock = 0
+	local a, b = r:join(1), r:join(2)
+	r.loot[1] = "radio"
+	r:act(a, "take", 1)
+	r:act(b, "take", 1)
+	assert(a.bag.radio == 1 and not b.bag.radio, "Specs check 803")
+	r:act(a, "craft", "salvage")
+	assert(not r:finish(a), "Specs check 879")
+	r.clock = 5
+	assert(r:finish(a) and not r:finish(a) and a.bag.wire == 2, "Specs check 917")
+	r:act(a, "craft", "alarm")
+	r.clock = 13
+	r:finish(a)
+	r:act(a, "alarm")
+	assert(r.alarm, "Specs check 1052")
+	a.bag.radio = 1
+	a.bag.wire = 1
+	r:act(a, "craft", "restore")
+	r.clock = 25
+	r:finish(a)
+	r:act(a, "sell", "fixed")
+	r:act(a, "sell", "fixed")
+	assert(r.money == 18, "Specs check 1213")
+	r:act(a, "armor")
+	assert(r.armor == 50 and r.money == 8, "Specs check 1255")
+	r.money = 12 + r.map.markup
+	r:act(a, "buy")
+	local balance = r.money
+	r:act(a, "buy")
+	assert(balance == r.money, "Specs check 1383")
+	r.day = 5
+	r:phase()
+	r:act(a, "story")
+	r:act(a, "story")
+	assert(a.bag.core == 1, "Specs check 1471")
+	r.loot[2] = "core"
+	r.loot[3] = "core"
+	r:act(a, "take", 2)
+	r:phase()
+	assert(not next(r.loot) and a.bag.core == 2 and r:join(1) == a, "Specs check 1568")
+	b.down = true
+	r:act(a, "revive", b)
+	assert(not b.down, "Specs check 1671")
+	return "PASS 64 seeds / " .. n .. " layouts / economy / loot / lift / revive"
+end
