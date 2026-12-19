@@ -39,6 +39,30 @@ local ok, err = pcall(function()
 				end
 			end
 		end
+		-- Walk the service loop one segment at a time. Reject detours via main doors.
+		local via = {
+			Vector3.new(-map.side * 29, 3, map.nodes.hatch.Z),
+			map.nodes.hatch + Vector3.new(0, 3, 0),
+			Vector3.new(-map.side * 43, 3, -40),
+			map.nodes.dock + Vector3.new(0, 3, 0),
+			Vector3.new(-map.side * 30, 3, -57),
+		}
+		for j = 2, #via do
+			for _, rev in { false, true } do
+				local a, b = via[j - 1], via[j]
+				path:ComputeAsync(if rev then b else a, if rev then a else b)
+				count += 1
+				local length = 0
+				local prev = if rev then b else a
+				for _, point in path:GetWaypoints() do
+					length += (point.Position - prev).Magnitude
+					prev = point.Position
+				end
+				if path.Status ~= Enum.PathStatus.Success or length > (b - a).Magnitude + 11 then
+					table.insert(failures, i .. "/dock" .. j .. "/" .. tostring(rev))
+				end
+			end
+		end
 		active:Destroy()
 	end
 end)

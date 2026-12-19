@@ -1,5 +1,6 @@
 --!nonstrict
 local C = require(script.Parent.Catalog)
+local lane = require(script.Parent.ServiceLane)
 local L = game:GetService("Lighting")
 local V = Vector3.new
 local CF = CFrame.new
@@ -70,6 +71,7 @@ local function build(run, bind)
 		lamps[l] = if emergency then 1 else 0
 	end
 	local side = run.map.side
+	lane.build(run.map, part, sign, lamp, bind)
 	part("Tile", 0, -0.55, 0, 72, 1, 80, cream, M.Marble)
 	for i = -8, 8 do
 		part("Joint", i * 4, -0.04, 0, 0.035, 0.02, 80, "A69E8C")
@@ -78,7 +80,20 @@ local function build(run, bind)
 		part("Joint", 0, -0.04, i * 4, 72, 0.02, 0.035, "A69E8C")
 	end
 	for _, s in { -1, 1 } do
-		part("Wall", s * 36.5, 17, 0, 1, 36, 82, cream)
+		if s == -side then
+			lane.portal(
+				part,
+				sign,
+				36.5 * s,
+				-40,
+				40,
+				35,
+				run.map.nodes.hatch,
+				"03   /   СКЛАД"
+			)
+		else
+			part("Wall", s * 36.5, 17, 0, 1, 36, 82, cream)
+		end
 		for _, z in { -25, 0, 25 } do
 			part("Column", s * 21, 16, z, 2.2, 32, 2.2, cream, M.Concrete)
 			for _, y in { 1, 14, 17, 30 } do
@@ -252,7 +267,20 @@ local function build(run, bind)
 			part("Roof", 0, 32.5, s * 54, 72, 1, 28, cream)
 		end
 		for _, d in { -1, 1 } do
-			part("Wall", 36 * d, y + 8, s * 54, 1, 16, 28, cream)
+			if d == -side and s == -1 and y == 0 then
+				lane.portal(
+					part,
+					sign,
+					36 * d,
+					-68,
+					-40,
+					16,
+					run.map.nodes.dock,
+					"03   /   ПРИЁМКА"
+				)
+			else
+				part("Wall", 36 * d, y + 8, s * 54, 1, 16, 28, cream)
+			end
 			local w = 29 - x * d
 			local mid = x + d * (7 + w / 2)
 			part("Window", mid, y + 6, s * 40, w, 10, 0.4, "679496", M.Glass).Transparency = 0.55

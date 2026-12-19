@@ -65,7 +65,14 @@ local function spawnEnemy(world, run, kind, hit)
 	})
 	task.spawn(function()
 		local last = 0
-		while body.Parent and run.night and not run.ended do
+		local generation = run.serial
+		while body.Parent and run.night and not run.ended and generation == run.serial do
+			if run.clock < run.stunnedUntil then
+				light.Enabled = false
+				task.wait(0.2)
+				continue
+			end
+			light.Enabled = true
 			local target, dist = nil, math.huge
 			for _, pl in Players:GetPlayers() do
 				local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
@@ -110,7 +117,12 @@ local function spawnEnemy(world, run, kind, hit)
 							continue
 						end
 						local nextPos = w.Position + Vector3.new(0, 3, 0)
-						while body.Parent and run.night and os.clock() < untilTime do
+						while
+							body.Parent
+							and run.night
+							and os.clock() < untilTime
+							and run.clock >= run.stunnedUntil
+						do
 							local diff = nextPos - body.Position
 							if diff.Magnitude < 0.55 then
 								break

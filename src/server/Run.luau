@@ -10,6 +10,7 @@ function Run.new(map)
 		clock = 0,
 		exitOpen = false,
 		signal = false,
+		stunnedUntil = 0,
 		armor = 0,
 		alarm = false,
 		night = false,
@@ -34,6 +35,7 @@ local function has(p, k, n)
 end
 function Run:phase()
 	self.night = not self.night
+	self.stunnedUntil = 0
 	self.left = if self.night then C.night else C.day
 	if not self.night then
 		self.day += 1
@@ -136,6 +138,19 @@ function Run:act(p, a, k)
 		add(p, "sensor", -1)
 		self.alarm = true
 		return "Датчик включён"
+	elseif a == "pulse" then
+		if not self.night or self.day < 3 then
+			return "Нет угрозы"
+		end
+		if self.clock < self.stunnedUntil then
+			return "Импульс уже активен"
+		end
+		if not has(p, "core") then
+			return "Нужно ночное реле"
+		end
+		add(p, "core", -1)
+		self.stunnedUntil = self.clock + 12
+		return "Импульс · 12 секунд на отход", true
 	elseif a == "stash" then
 		local item = if p.selected and has(p, p.selected) then p.selected else nil
 		local saved = p.saved

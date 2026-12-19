@@ -91,7 +91,9 @@ local function bind(obj, label, title, a, k)
 		end
 		local result, ok = run:act(p, a, key)
 		if ok then
-			if a == "take" then
+			if a == "pulse" then
+				tell(result)
+			elseif a == "take" then
 				obj:Destroy()
 			elseif a == "story" then
 				D.unlock(pl.UserId, C.story[run.day].flag)
@@ -283,8 +285,9 @@ while true do
 	world.update()
 	workspace:SetAttribute(
 		"Goal",
-		if run.night and C.story[run.day]
-			then C.story[run.day].hint
+		if run.stunnedUntil > run.clock
+			then "Импульс · " .. math.ceil(run.stunnedUntil - run.clock) .. " с"
+			elseif run.night and C.story[run.day] then C.story[run.day].hint
 			elseif
 				run.exitOpen
 			then "Выезд у лифта открыт · можно остаться"

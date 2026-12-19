@@ -6,7 +6,7 @@ return function()
 	for seed = 1, 64 do
 		local m = Layout.generate(seed)
 		local function fingerprint(map)
-			local s = map.side .. map.vendor .. map.offer .. map.markup
+			local s = map.nodes.hatch.Z .. "/" .. map.side .. map.vendor .. map.offer .. map.markup
 			for _, r in map.rooms do
 				s ..= r.id .. r.x .. r.z .. r.y
 			end
@@ -19,7 +19,7 @@ return function()
 			`seed {seed}`
 		)
 		variants[fingerprint(m)] = true
-		table.remove(m.edges)
+		table.remove(m.edges, 6)
 		assert(not Layout.valid(m), "Specs check 554")
 	end
 	local n = 0
@@ -97,6 +97,10 @@ return function()
 	r:phase()
 	r:act(a, "story")
 	r:act(a, "story")
+	local stock = a.bag.core
+	r:act(a, "pulse")
+	r:act(a, "pulse")
+	assert(a.bag.core == stock - 1 and r.stunnedUntil == r.clock + 12, "pulse double spend")
 	assert(a.bag.sensor == 1 and r.signal, "signal")
 	r:phase()
 	r.day = 15

@@ -40,6 +40,12 @@ local function make(seed, fallback)
 			{ if r.y == 0 then "hub" elseif r.z < 0 then "north" else "south", r.id }
 		)
 	end
+	local hatch = if fallback or seed % 2 == 0 then -18 else -26
+	nodes.dock = Vector3.new(-side * 44, 0, -57)
+	nodes.hatch = Vector3.new(-side * 44, 0, hatch)
+	table.insert(edges, { "hub", "hatch" })
+	table.insert(edges, { "hatch", "dock" })
+	table.insert(edges, { "dock", rooms[2].id })
 	local vendor = if pick() == 1 then "north" else "south"
 	return {
 		seed = seed,
@@ -55,6 +61,18 @@ local function make(seed, fallback)
 end
 function Layout.valid(m)
 	local seen = { Base = true }
+	local dock, hatch = m.nodes.dock, m.nodes.hatch
+	if
+		not dock
+		or not hatch
+		or dock.X ~= -m.side * 44
+		or hatch.X ~= dock.X
+		or dock.Z ~= -57
+		or hatch.Z < -26
+		or hatch.Z > -18
+	then
+		return false
+	end
 	for _ = 1, #m.edges do
 		for _, e in m.edges do
 			local a, b = e[1], e[2]
