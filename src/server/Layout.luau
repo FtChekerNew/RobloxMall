@@ -46,9 +46,14 @@ local function make(seed, fallback)
 	table.insert(edges, { "hub", "hatch" })
 	table.insert(edges, { "hatch", "dock" })
 	table.insert(edges, { "dock", rooms[2].id })
+	nodes.crossNorth = Vector3.new(side * 12, 16, -29)
+	nodes.crossSouth = Vector3.new(side * 12, 16, 29)
+	table.insert(edges, { "north", "crossNorth" })
+	table.insert(edges, { "south", "crossSouth" })
 	local vendor = if pick() == 1 then "north" else "south"
 	return {
 		seed = seed,
+		shortcut = { "crossNorth", "crossSouth" },
 		rooms = rooms,
 		side = side,
 		nodes = nodes,

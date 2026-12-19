@@ -10,7 +10,10 @@ function Run.new(map)
 		clock = 0,
 		exitOpen = false,
 		signal = false,
+		bridge = false,
 		stunnedUntil = 0,
+		lureUntil = 0,
+		trackers = {},
 		armor = 0,
 		alarm = false,
 		night = false,
@@ -36,6 +39,8 @@ end
 function Run:phase()
 	self.night = not self.night
 	self.stunnedUntil = 0
+	self.lureUntil = 0
+	self.trackers = {}
 	self.left = if self.night then C.night else C.day
 	if not self.night then
 		self.day += 1
@@ -53,6 +58,28 @@ function Run:phase()
 	end
 	self.loot = {}
 	self.serial += 1
+end
+function Run:warning()
+	if not self.alarm or not self.night or self.stunnedUntil > self.clock then
+		return nil
+	end
+	local name, distance = nil, math.huge
+	for kind, body in self.trackers do
+		if body.Parent then
+			local d = (body.Position - Vector3.new(0, 3, 40)).Magnitude
+			if d < distance then
+				name, distance = kind, d
+			end
+		end
+	end
+	if not name then
+		return nil
+	end
+	return (if name == "Listener" then "Слухач" else "Смотритель")
+		.. " · до ставней "
+		.. math.floor(distance * 0.28)
+		.. " м",
+		math.floor(distance * 0.28)
 end
 function Run:finish(p)
 	if p.job and p.job.at <= self.clock then
@@ -138,6 +165,46 @@ function Run:act(p, a, k)
 		add(p, "sensor", -1)
 		self.alarm = true
 		return "Датчик включён"
+	elseif a == "meet" then
+		if self.meeting and self.meeting.untilTime > self.clock then
+			return "Точка сбора уже есть"
+		end
+		if k ~= "Base" and k ~= "Trader" then
+			return "Нет такой точки"
+		end
+		local pos = if k == "Base"
+			then Vector3.new(0, 3, 44)
+			else self.map.nodes[self.map.vendor] + Vector3.new(-self.map.side * 17, 3, 0)
+		self.meeting = {
+			pos = pos,
+			label = if k == "Base" then "База 01" else "Обмен 02",
+			untilTime = self.clock + 35,
+		}
+		return "Общий сбор · " .. self.meeting.label, true
+	elseif a == "bridge" then
+		if self.bridge then
+			return "Мост уже открыт"
+		end
+		if not has(p, "wire", 2) then
+			return "Нужно 2 провода"
+		end
+		add(p, "wire", -2)
+		self.bridge = true
+		table.insert(self.map.edges, self.map.shortcut)
+		return "Мост открыт · короткий путь на 02", true
+	elseif a == "lure" then
+		if not self.night or self.day < 3 then
+			return "Нет угрозы"
+		end
+		if self.clock < self.lureUntil then
+			return "Сигнал уже идёт"
+		end
+		if not has(p, "fixed") then
+			return "Нужен приёмник"
+		end
+		add(p, "fixed", -1)
+		self.lureUntil = self.clock + 20
+		return "Приманка включена · 20 с", true
 	elseif a == "pulse" then
 		if not self.night or self.day < 3 then
 			return "Нет угрозы"

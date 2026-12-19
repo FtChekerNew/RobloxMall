@@ -10,7 +10,10 @@ local function spawnEnemy(world, run, kind, hit)
 	body.Anchored = true
 	body.CanCollide = false
 	body.Color = Color3.fromHex("101621")
-	body.Position = Vector3.new(0, 3, -34)
+	body.Position = if kind == "Listener"
+		then run.map.nodes.dock + Vector3.new(0, 3, 0)
+		else Vector3.new(0, 3, -34)
+	run.trackers[kind] = body
 	body.Parent = world.root
 	local eye = body:Clone()
 	eye.Name = "Signal"
@@ -74,6 +77,7 @@ local function spawnEnemy(world, run, kind, hit)
 			end
 			light.Enabled = true
 			local target, dist = nil, math.huge
+			local diverted = run.lureUntil > run.clock
 			for _, pl in Players:GetPlayers() do
 				local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
 				local p = run.players[pl.UserId]
@@ -93,18 +97,54 @@ local function spawnEnemy(world, run, kind, hit)
 					target, dist = hr, d
 				end
 			end
-			if target then
-				local goal = target.Position
+			if target or diverted then
+				local goal = if diverted
+					then run.map.nodes.dock + Vector3.new(0, 3, 0)
+					else target.Position
 				local inside = goal.Z > 40 and goal.Y < 14
 				if inside and run.armor > 0 then
 					goal = Vector3.new(0, 3, 37)
 				end
 				if (goal - body.Position).Magnitude < 5 and os.clock() - last > 2 then
 					last = os.clock()
+					if diverted then
+						task.wait(0.18)
+						continue
+					end
 					if inside and run.armor > 0 then
 						run.armor = math.max(0, run.armor - 25)
 					else
-						hit(target, spec.damage)
+						local owner = Players:GetPlayerFromCharacter(target.Parent)
+						if owner then
+							local params = RaycastParams.new()
+							params.FilterType = Enum.RaycastFilterType.Exclude
+							params.FilterDescendantsInstances = { figure, owner.Character }
+							params.RespectCanCollide = true
+							if
+								not workspace:Raycast(body.Position, goal - body.Position, params)
+							then
+								light.Brightness = 6
+								task.wait(0.45)
+								light.Brightness = 2
+								if
+									body.Parent
+									and target.Parent
+									and (target.Position - body.Position).Magnitude <= 5.5
+									and run.night
+									and run.serial == generation
+									and run.clock >= run.stunnedUntil
+									and run.clock >= run.lureUntil
+									and not run.ended
+									and not workspace:Raycast(
+										body.Position,
+										target.Position - body.Position,
+										params
+									)
+								then
+									hit(target, spec.damage)
+								end
+							end
+						end
 					end
 				elseif
 					pcall(function()

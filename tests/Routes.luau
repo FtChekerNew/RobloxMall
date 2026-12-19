@@ -18,7 +18,8 @@ local active
 local ok, err = pcall(function()
 	for i = 1, 20 do
 		local map = make.generate(i)
-		local world = build(Run.new(map), function() end)
+		local state = Run.new(map)
+		local world = build(state, function() end)
 		world.update()
 		active = world.root
 		task.wait(1)
@@ -61,6 +62,26 @@ local ok, err = pcall(function()
 				if path.Status ~= Enum.PathStatus.Success or length > (b - a).Magnitude + 11 then
 					table.insert(failures, i .. "/dock" .. j .. "/" .. tostring(rev))
 				end
+			end
+		end
+		local actor = state:join(1)
+		actor.bag.wire = 2
+		state:act(actor, "bridge")
+		world.update()
+		task.wait(0.55)
+		local start = Vector3.new(12 * map.side, 19, 32)
+		local stop = Vector3.new(12 * map.side, 19, -32)
+		for _, rev in { false, true } do
+			local from = if rev then stop else start
+			path:ComputeAsync(from, if rev then start else stop)
+			local total = 0
+			for _, wp in path:GetWaypoints() do
+				total += (wp.Position - from).Magnitude
+				from = wp.Position
+			end
+			count += 1
+			if path.Status ~= Enum.PathStatus.Success or total > 76 then
+				table.insert(failures, i .. "/bridge/" .. tostring(rev))
 			end
 		end
 		active:Destroy()

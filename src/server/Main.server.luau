@@ -43,6 +43,10 @@ local function refresh(pl, p)
 	pl:SetAttribute("Survivor", known.Survivor == true)
 end
 local function stand(pl)
+	local member = run.players[pl.UserId]
+	if member then
+		member.protectedUntil = os.clock() + 3
+	end
 	local h = pl.Character and pl.Character:FindFirstChildOfClass("Humanoid")
 	if h then
 		h.WalkSpeed = 16
@@ -91,7 +95,10 @@ local function bind(obj, label, title, a, k)
 		end
 		local result, ok = run:act(p, a, key)
 		if ok then
-			if a == "pulse" then
+			if a == "bridge" then
+				world.update()
+				tell(result)
+			elseif a == "meet" or a == "pulse" or a == "lure" then
 				tell(result)
 			elseif a == "take" then
 				obj:Destroy()
@@ -116,7 +123,7 @@ local function hit(hr, dmg)
 	end
 	local p = run.players[pl.UserId]
 	local h = hr.Parent:FindFirstChildOfClass("Humanoid")
-	if not p or not h or p.down or p.evacuated then
+	if not p or not h or p.down or p.evacuated or (p.protectedUntil or 0) > os.clock() then
 		return
 	end
 	h.Health = math.max(1, h.Health - dmg)
@@ -287,12 +294,26 @@ while true do
 		"Goal",
 		if run.stunnedUntil > run.clock
 			then "Импульс · " .. math.ceil(run.stunnedUntil - run.clock) .. " с"
+			elseif run.lureUntil > run.clock then "Эфир · " .. math.ceil(
+				run.lureUntil - run.clock
+			) .. " с"
 			elseif run.night and C.story[run.day] then C.story[run.day].hint
 			elseif
 				run.exitOpen
 			then "Выезд у лифта открыт · можно остаться"
 			else nil
 	)
+	local meet = run.meeting
+	if meet and meet.untilTime <= run.clock then
+		run.meeting = nil
+		meet = nil
+	end
+	workspace:SetAttribute("Meeting", if meet then meet.pos else nil)
+	workspace:SetAttribute("MeetLabel", if meet then meet.label else nil)
+	local radar, distance = run:warning()
+	workspace:SetAttribute("ThreatMeters", distance)
+	workspace:SetAttribute("PulseOn", run.stunnedUntil > run.clock)
+	workspace:SetAttribute("Radar", radar)
 	workspace:SetAttribute("Night", run.night)
 	workspace:SetAttribute("Day", run.day)
 	workspace:SetAttribute("Left", math.ceil(run.left))

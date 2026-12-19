@@ -1,5 +1,6 @@
 --!nonstrict
 local C = require(script.Parent.Catalog)
+local art = require(script.Parent.Atrium)
 local lane = require(script.Parent.ServiceLane)
 local L = game:GetService("Lighting")
 local V = Vector3.new
@@ -102,12 +103,18 @@ local function build(run, bind)
 		end
 		part("Gallery", 0, 15.5, s * 33, 72, 1, 14, cream, M.Marble)
 		part("Fascia", 0, 15, s * 26, 72, 1.8, 0.4, teal)
-		part("Rail", 0, 19, s * 26, 43, 0.32, 0.38, dark)
-		for x = -20, 20, 4 do
-			part("Post", x, 17.5, s * 26, 0.18, 3, 0.18, teal)
+		local bx = run.map.nodes.crossNorth.X
+		for _, d in { -1, 1 } do
+			local edge = bx + d * 4
+			local center = (edge + d * 21) / 2
+			local width = math.abs(edge - d * 21)
+			part("Rail", center, 19, s * 26, width, 0.32, 0.38, dark)
+			local glass = part("Guard", center, 17.5, s * 26, width, 3, 0.12, teal, M.Glass)
+			glass.Transparency = 0.52
+			for j = 0, math.floor(width / 4) do
+				part("Post", edge + d * j * 4, 17.5, s * 26, 0.18, 3, 0.18, teal)
+			end
 		end
-		local glass = part("Guard", 0, 17.5, s * 26, 42, 3, 0.12, teal, M.Glass)
-		glass.Transparency = 0.65
 		for _, x in { -14, 14 } do
 			lamp(x, 14, s * 33, 8, white, false)
 			lamp(x, 30, s * 33, 8, white, false)
@@ -174,8 +181,9 @@ local function build(run, bind)
 			)
 		end
 	end
-	part("Sky", 0, 32, 0, 0.4, 34, 34, "C4E8EB", M.Neon, CFrame.Angles(0, 0, math.pi / 2)).Shape =
-		Enum.PartType.Cylinder
+	local sky =
+		part("Sky", 0, 32, 0, 0.4, 34, 34, "C4E8EB", M.Neon, CFrame.Angles(0, 0, math.pi / 2))
+	sky.Shape = Enum.PartType.Cylinder
 	for _, s in { -1, 1 } do
 		lamp(s * 7, 30, 0, 7, white, false)
 		part("Cable", s * 6, 23, 0, 0.1, 15, 0.1, dark)
@@ -185,7 +193,14 @@ local function build(run, bind)
 		local x = d * 15
 		part("Seat", x, 1, 6, 3, 1.8, 11, "925734", M.WoodPlanks)
 		part("Back", x + d * 1.35, 2.6, 6, 0.35, 1.6, 11, "9F6542", M.WoodPlanks)
-		part("Map", x, 4, -12, 6, 8, 1, dark)
+		local board = part("Map", x, 4, -12, 6, 8, 1, dark)
+		bind(
+			board,
+			"Общий сбор",
+			if d == 1 then "Убежище · 01" else "Торговец · 02",
+			"meet",
+			if d == 1 then "Base" else "Trader"
+		)
 		sign("МЕРИДИАН", x, 7, -11.4, 5.6, 1, teal, -1)
 		sign("02    ОБМЕН", x, 5, -11.4, 5.6, 1, dark, -1, gold)
 		sign("01    БАЗА", x, 3.6, -11.4, 5.6, 1, teal, -1)
@@ -211,6 +226,17 @@ local function build(run, bind)
 	local boarding = part("Boarding", -side * 34.8, 3, 10, 1.6, 6, 5, teal)
 	sign("ВЫЕЗД", -side * 33.9, 5, 10, 5, 1.5, dark, 1, gold, -side * math.pi / 2)
 	bind(boarding, "Эвакуироваться", "После ночи 15", "exit")
+	local transmitter = part("Transmitter", 14, 3, 47, 5, 6, 3, dark, M.Metal)
+	sign("ЭФИР", 14, 5, 45.4, 4, 1.5, teal, 1, white)
+	for i = 1, 7 do
+		part("Vent", 12 + i * 0.5, 2.4, 45.43, 0.2, 2, 0.22, "788886", M.Metal)
+	end
+	bind(
+		transmitter,
+		"Отвлечь на 20 с",
+		"Приёмник → сигнал в приёмке",
+		"lure"
+	)
 	local locker = part("Locker", -14, 3, 47, 5, 6, 3, teal, M.Metal)
 	sign("СЕЙФ", -14, 5, 45.4, 4, 1.5, dark, 1, gold)
 	bind(locker, "Обменять", "Один личный слот", "stash")
@@ -283,7 +309,8 @@ local function build(run, bind)
 			end
 			local w = 29 - x * d
 			local mid = x + d * (7 + w / 2)
-			part("Window", mid, y + 6, s * 40, w, 10, 0.4, "679496", M.Glass).Transparency = 0.55
+			art.window(r.id, mid, y, s, w, col, part, sign)
+			part("Window", mid, y + 6, s * 40, w, 10, 0.4, "679496", M.Glass).Transparency = 0.73
 			part("Plinth", mid, y + 1, s * 40, w, 2, 1.3, col)
 			for i = 0, 3 do
 				part("Frame", x + d * (7 + i * w / 4), y + 6, s * 40, 0.35, 12, 0.85, dark)
@@ -406,8 +433,10 @@ local function build(run, bind)
 	local drops = Instance.new("Folder")
 	drops.Name = "Goods"
 	drops.Parent = root
+	local updateArt = art.build(run.map, part, sign, lamp, bind)
 	local function phase()
 		local night = run.night
+		sky.Color = Color3.fromHex(if night then "28384F" else "BAE4E6")
 		if boarding:FindFirstChild("exit") then
 			boarding.exit.Enabled = run.exitOpen
 		end
@@ -483,10 +512,12 @@ local function build(run, bind)
 		end
 	end
 	phase()
+	updateArt(run)
 	return {
 		root = root,
 		phase = phase,
 		update = function()
+			updateArt(run)
 			for i, p in shutters do
 				p.Transparency = if i <= (if run.night then 3 else 1) + run.armor / 25 then 0 else 1
 				p.CanCollide = false

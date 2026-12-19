@@ -32,10 +32,51 @@ bag.Position = UDim2.new(0.5, 0, 1, -52)
 bag.Activated:Connect(function()
 	game.ReplicatedStorage:WaitForChild("Bag"):FireServer()
 end)
+local marker = line(76, 0.47, false)
+marker.Name = "TeamDirection"
+marker.Visible = false
+local function compass()
+	local cam = workspace.CurrentCamera
+	local pos = workspace:GetAttribute("Meeting")
+	local caption = workspace:GetAttribute("MeetLabel")
+	local hr = pl.Character and pl.Character:FindFirstChild("HumanoidRootPart")
+	if not cam or not hr or pl:GetAttribute("Evacuated") then
+		marker.Visible = false
+		return
+	end
+	local nearest = math.huge
+	for _, other in game:GetService("Players"):GetPlayers() do
+		if other ~= pl and other:GetAttribute("Down") then
+			local root = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+			if root and (root.Position - hr.Position).Magnitude < nearest then
+				pos = root.Position
+				nearest = (pos - hr.Position).Magnitude
+				caption = "Помощь " .. (if pos.Y >= 14 then "02" else "01")
+			end
+		end
+	end
+	if not pos or not caption then
+		marker.Visible = false
+		return
+	end
+	local delta = pos - hr.Position
+	local aim = cam.CFrame:VectorToObjectSpace(delta)
+	local arrow = if delta.Magnitude < 5
+		then "Здесь"
+		elseif math.abs(aim.X) > math.abs(aim.Z) then (if aim.X > 0 then "→" else "←")
+		elseif aim.Z > 0 then "↓"
+		else "↑"
+	marker.Text = arrow .. "   " .. caption .. "   " .. math.floor(delta.Magnitude * 0.28) .. " м"
+	marker.BackgroundColor3 = if nearest < math.huge
+		then Color3.fromRGB(142, 49, 32)
+		else Color3.fromRGB(18, 92, 89)
+	marker.Visible = true
+end
 local function get(k)
 	return workspace:GetAttribute(k) or 0
 end
 while task.wait(0.2) do
+	compass()
 	local sec = get("Left")
 	bar.Text = string.format(
 		"%s %d   %d:%02d    •    Касса %d    •    Щит %d",
@@ -58,6 +99,11 @@ while task.wait(0.2) do
 			workspace:GetServerTimeNow() - (pl:GetAttribute("Stamp") or 0) < 5
 		then pl:GetAttribute("Notice") or ""
 		elseif job then "Верстак · " .. job .. " с"
+		elseif workspace:GetAttribute("Radar") and (sec % 8 < 5 or not workspace:GetAttribute(
+			"Goal"
+		)) then workspace:GetAttribute(
+			"Radar"
+		)
 		elseif workspace:GetAttribute("Goal") then workspace:GetAttribute("Goal")
 		elseif
 			sec < 25 and not workspace:GetAttribute("Night")

@@ -93,10 +93,29 @@ return function()
 	b.selected = nil
 	r:act(b, "stash")
 	assert(b.bag.wire == 3 and not b.saved, "withdraw")
+	r:act(a, "meet", "Trader")
+	r:act(b, "meet", "Base")
+	assert(r.meeting.pos.Y == 19, "meeting locked")
+	r.clock += 36
+	r:act(b, "meet", "Base")
+	assert(r.meeting.pos.Y == 3, "meeting expired")
+	local edgeCount = #r.map.edges
+	r:act(b, "bridge")
+	r:act(b, "bridge")
+	assert(
+		b.bag.wire == 1 and r.bridge and #r.map.edges == edgeCount + 1 and Layout.valid(r.map),
+		"power short cut once"
+	)
 	r.day = 10
 	r:phase()
 	r:act(a, "story")
 	r:act(a, "story")
+	a.bag.fixed = 2
+	r:act(a, "lure")
+	r:act(a, "lure")
+	assert(a.bag.fixed == 1 and r.lureUntil == r.clock + 20, "lure consumed twice")
+	r.trackers.Watcher = { Parent = true, Position = Vector3.new(0, 3, 30) }
+	assert(r:warning() ~= nil, "radar")
 	local stock = a.bag.core
 	r:act(a, "pulse")
 	r:act(a, "pulse")
