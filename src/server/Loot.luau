@@ -22,12 +22,15 @@ function Loot.plan(map)
 	if not map.preview then
 		return slots, count
 	end
-	for _, cell in map.wings.cells do
+	for _, room in map.wings.rooms do
 		table.insert(slots, {
-			item = Wings.types[cell.kind][3],
-			room = cell.name,
-			column = cell.c,
-			anchor = cell.anchor,
+			x = room.x,
+			y = 4,
+			z = room.z,
+			item = Wings.types[room.kind][3],
+			room = room.name,
+			wingRoom = room.id,
+			anchor = room.anchor,
 		})
 	end
 	return slots, count
@@ -35,17 +38,20 @@ end
 function Loot.refill(r)
 	local result = {}
 	local count = #r.slots
-	r.columns, r.nextSector = Wings.limit(r.day, r.night)
+	r.wingNight, r.nextSector = Wings.limit(r.day, r.night)
 	local choice = (r.day + r.map.seed) % r.coreCount + 1
 	for i, spot in r.slots do
-		if spot.column and spot.column > r.columns then
-			continue
+		if spot.wingRoom then
+			local room = r.map.wings.byId[spot.wingRoom]
+			if not Wings.canEnter(room, r.wingNight, r) then
+				continue
+			end
 		end
 		if
 			r.night
 			and choice ~= i
 			and not spot.anchor
-			and (not spot.column or (i + r.day + r.map.seed) % 13 ~= 0)
+			and (not spot.wingRoom or (i + r.day + r.map.seed) % 5 ~= 0)
 		then
 			continue
 		end

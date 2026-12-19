@@ -1,0 +1,38 @@
+{
+  "MallBench": {
+    "glb": "models\\export\\MallKit\\MallBench.glb",
+    "parts": 22,
+    "verts": 1232,
+    "polys": 1188
+  },
+  "MallPlanter": {
+    "glb": "models\\export\\MallKit\\MallPlanter.glb",
+    "parts": 21,
+    "verts": 1447,
+    "polys": 1192
+  },
+  "DisplayPlinth": {
+    "glb": "models\\export\\MallKit\\DisplayPlinth.glb",
+    "parts": 10,
+    "verts": 784,
+    "polys": 748
+  },
+  "CargoRack": {
+    "glb": "models\\export\\MallKit\\CargoRack.glb",
+    "parts": 19,
+    "verts": 1064,
+    "polys": 1026
+  },
+  "CinemaSeat": {
+    "glb": "models\\export\\MallKit\\CinemaSeat.glb",
+    "parts": 10,
+    "verts": 640,
+    "polys": 628
+  },
+  "FoodTable": {
+    "glb": "models\\export\\MallKit\\FoodTable.glb",
+    "parts": 16,
+    "verts": 1448,
+    "polys": 1308
+  }
+}

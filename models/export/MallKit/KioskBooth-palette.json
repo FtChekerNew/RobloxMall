@@ -1,0 +1,50 @@
+{
+  "K_Plinth": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "K_Counter": {
+    "material": "teal",
+    "hex": "176A70"
+  },
+  "K_Ledge": {
+    "material": "cream",
+    "hex": "E3DAC5"
+  },
+  "K_Trim": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "K_Post_-1_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "K_Post_-1_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "K_Post_1_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "K_Post_1_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "K_Roof": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "K_Fascia": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "K_Register": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "K_Screen": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  }
+}

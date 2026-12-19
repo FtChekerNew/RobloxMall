@@ -1,0 +1,42 @@
+{
+  "PlinthStep": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "PlinthBody": {
+    "material": "cream",
+    "hex": "E3DAC5"
+  },
+  "PlinthBand": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "PlinthCap": {
+    "material": "teal",
+    "hex": "176A70"
+  },
+  "PlinthGlass": {
+    "material": "glass",
+    "hex": "9ED4E0"
+  },
+  "VitrinePost_-1_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "VitrinePost_-1_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "VitrinePost_1_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "VitrinePost_1_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "VitrineTop": {
+    "material": "bronze",
+    "hex": "B5814B"
+  }
+}

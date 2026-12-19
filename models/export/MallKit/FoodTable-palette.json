@@ -1,0 +1,66 @@
+{
+  "TableFoot": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "TableCol": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "TableTop": {
+    "material": "cream",
+    "hex": "E3DAC5"
+  },
+  "TableRim": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "ChairSeat_-1": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "ChairBack_-1": {
+    "material": "teal",
+    "hex": "176A70"
+  },
+  "ChairLeg_-1_-0.18_-0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairLeg_-1_-0.18_0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairLeg_-1_0.18_-0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairLeg_-1_0.18_0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairSeat_1": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "ChairBack_1": {
+    "material": "teal",
+    "hex": "176A70"
+  },
+  "ChairLeg_1_-0.18_-0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairLeg_1_-0.18_0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairLeg_1_0.18_-0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "ChairLeg_1_0.18_0.18": {
+    "material": "dark",
+    "hex": "192E36"
+  }
+}

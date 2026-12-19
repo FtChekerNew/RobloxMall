@@ -19,3 +19,6 @@ StudioAutoSaves/
 *.rbxlx.lock
 /models/studio/Preview01.rbxlx
 /models/studio/RobloxMall.rbxlx
+
+# Large raw video (attached to GitHub Release instead)
+/renders/meridian_edit_139bpm.mp4

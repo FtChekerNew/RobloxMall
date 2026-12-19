@@ -89,7 +89,11 @@ function Actions.pulse(self, p)
 		return "Нужно ночное реле"
 	end
 	add(p, "core", -1)
-	self.stunnedUntil = self.clock + 12
-	return "Импульс · 12 секунд на отход", true
+	local bonus = if self.anomaly then self.anomaly.pulseBonus else 0
+	self.stunnedUntil = self.clock + 12 + bonus
+	return if bonus > 0
+		then "Импульс · " .. (12 + bonus) .. " с (скачок эфира)"
+		else "Импульс · 12 секунд на отход",
+		true
 end
 return Actions

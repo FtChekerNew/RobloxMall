@@ -1,0 +1,90 @@
+{
+  "BenchSeat_0": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchSeat_1": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchSeat_2": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchSeat_3": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchSeat_4": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchBack_0": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchBack_1": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchBack_2": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchBack_3": {
+    "material": "wood",
+    "hex": "9A6842"
+  },
+  "BenchLegF_-1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchLegB_-1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchRail_-1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchArm_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "BenchArmPost_-1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchFoot_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "BenchLegF_1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchLegB_1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchRail_1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchArm_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "BenchArmPost_1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "BenchFoot_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "BenchBrace": {
+    "material": "steel",
+    "hex": "2E3D42"
+  }
+}

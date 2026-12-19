@@ -1,5 +1,6 @@
 --!nonstrict
 local C = require(script.Parent.Catalog)
+local Events = require(script.Parent.Events)
 local Loot = require(script.Parent.Loot)
 local I = require(script.Parent.Inventory)
 local handlers = {}
@@ -47,20 +48,27 @@ function Run.new(map)
 	return state
 end
 function Run:join(id)
-	self.players[id] = self.players[id]
-		or {
-			id = id,
-			purchases = 0,
-			repairs = 0,
-			hp = 100,
-			unlocks = {},
-			bag = {},
-			down = false,
-			claimed = {},
-			evacuated = false,
-			online = true,
-		}
-	self.players[id].online = true
+	local existing = self.players[id]
+	if existing then
+		existing.online = true
+		return existing
+	end
+	local active = self:population()
+	if active >= C.maxPlayers then
+		return nil, "Сервер полон"
+	end
+	self.players[id] = {
+		id = id,
+		purchases = 0,
+		repairs = 0,
+		hp = 100,
+		unlocks = {},
+		bag = {},
+		down = false,
+		claimed = {},
+		evacuated = false,
+		online = true,
+	}
 	return self.players[id]
 end
 function Run:population()
@@ -145,6 +153,7 @@ function Run:phase()
 		end
 	end
 	self.serial += 1
+	self.anomaly = Events.forNight(self.day, self.night, self.map.seed)
 	Loot.refill(self)
 end
 function Run:warning()

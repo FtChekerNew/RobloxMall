@@ -1,0 +1,78 @@
+{
+  "RackPost_-1_-1": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "RackFoot_-1_-1": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "RackPost_-1_1": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "RackFoot_-1_1": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "RackPost_1_-1": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "RackFoot_1_-1": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "RackPost_1_1": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "RackFoot_1_1": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "RackDeck_0": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "RackEdge_0": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "RackDeck_1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "RackEdge_1": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "RackDeck_2": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "RackEdge_2": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Crate_0": {
+    "material": "cardboard",
+    "hex": "A67E53"
+  },
+  "Crate_1": {
+    "material": "crate_tl",
+    "hex": "2A6368"
+  },
+  "Crate_2": {
+    "material": "cardboard",
+    "hex": "A67E53"
+  },
+  "Crate_3": {
+    "material": "cardboard",
+    "hex": "A67E53"
+  },
+  "Crate_4": {
+    "material": "crate_tl",
+    "hex": "2A6368"
+  }
+}

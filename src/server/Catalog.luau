@@ -3,7 +3,7 @@ return {
 	maxPlayers = 4,
 	wipeGrace = 6,
 	finale = 15,
-	shopPool = { "Radio", "Clinic", "Works" },
+	shopPool = { "Radio", "Clinic", "Works", "Optics" },
 	build = { armorCost = 10, armorGain = 50, maxArmor = 150, bridgeWire = 2 },
 	daily = { purchases = 1, cashRepairs = 1 },
 	day = 140,
@@ -20,17 +20,29 @@ return {
 		},
 		Clinic = { name = "ПУЛЬС   +", color = "B94A39", stock = { "kit", "wire", "kit" } },
 		Works = { name = "ЦЕХ   08", color = "BD7027", stock = { "steel", "steel", "wire" } },
+		Optics = {
+			name = "ОПТИКА  /  202",
+			color = "356D8C",
+			stock = { "lens", "wire", "lens" },
+		},
 	},
 	items = {
 		radio = { "Радио", 5 },
 		wire = { "Провод", 3 },
 		kit = { "Аптечка", 8 },
 		steel = { "Сталь", 6 },
+		lens = { "Линза", 4 },
 		fixed = { "Приёмник", 18 },
 		sensor = { "Датчик", 14 },
 		core = { "Реле", 24 },
 	},
 	recipes = {
+		focus = {
+			label = "Собрать датчик",
+			need = { lens = 1, wire = 1 },
+			give = { sensor = 1 },
+			time = 9,
+		},
 		relay = {
 			label = "Собрать реле",
 			need = { steel = 1, wire = 2 },

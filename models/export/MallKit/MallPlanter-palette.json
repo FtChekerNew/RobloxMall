@@ -1,0 +1,86 @@
+{
+  "PlanterBase": {
+    "material": "terra",
+    "hex": "AE7048"
+  },
+  "PlanterPlinth": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "PlanterRim": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "PlanterSoil": {
+    "material": "soil",
+    "hex": "382F29"
+  },
+  "Trunk_0": {
+    "material": "wood_dark",
+    "hex": "6B462B"
+  },
+  "Trunk_1": {
+    "material": "wood_dark",
+    "hex": "6B462B"
+  },
+  "Trunk_2": {
+    "material": "wood_dark",
+    "hex": "6B462B"
+  },
+  "Trunk_3": {
+    "material": "wood_dark",
+    "hex": "6B462B"
+  },
+  "Trunk_4": {
+    "material": "wood_dark",
+    "hex": "6B462B"
+  },
+  "Trunk_5": {
+    "material": "wood_dark",
+    "hex": "6B462B"
+  },
+  "Frond_0": {
+    "material": "leaf_a",
+    "hex": "3E6E4E"
+  },
+  "Frond_1": {
+    "material": "leaf_b",
+    "hex": "2E5746"
+  },
+  "Frond_2": {
+    "material": "leaf_a",
+    "hex": "3E6E4E"
+  },
+  "Frond_3": {
+    "material": "leaf_b",
+    "hex": "2E5746"
+  },
+  "Frond_4": {
+    "material": "leaf_a",
+    "hex": "3E6E4E"
+  },
+  "Frond_5": {
+    "material": "leaf_b",
+    "hex": "2E5746"
+  },
+  "Frond_6": {
+    "material": "leaf_a",
+    "hex": "3E6E4E"
+  },
+  "Frond_7": {
+    "material": "leaf_b",
+    "hex": "2E5746"
+  },
+  "Frond_8": {
+    "material": "leaf_a",
+    "hex": "3E6E4E"
+  },
+  "Frond_9": {
+    "material": "leaf_b",
+    "hex": "2E5746"
+  },
+  "Frond_10": {
+    "material": "leaf_a",
+    "hex": "3E6E4E"
+  }
+}

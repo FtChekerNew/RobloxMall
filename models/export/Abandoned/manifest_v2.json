@@ -1,0 +1,34 @@
+{
+  "RustedATM": {
+    "parts": 20,
+    "verts": 628
+  },
+  "FallenMannequin": {
+    "parts": 23,
+    "verts": 2572
+  },
+  "BrokenPayphone": {
+    "parts": 11,
+    "verts": 324
+  },
+  "TrashBinOverflow": {
+    "parts": 9,
+    "verts": 648
+  },
+  "WetFloorCone": {
+    "parts": 10,
+    "verts": 276
+  },
+  "CrackedTVStack": {
+    "parts": 10,
+    "verts": 308
+  },
+  "BarricadePallet": {
+    "parts": 28,
+    "verts": 1168
+  },
+  "SecurityCameraRig": {
+    "parts": 8,
+    "verts": 216
+  }
+}

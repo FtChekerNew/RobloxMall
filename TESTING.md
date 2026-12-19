@@ -13,3 +13,23 @@
 
 ## 0.5
 Check-Code прошёл. В одном окне Studio проверены серверные Specs на 64 seed, 61 различная сигнатура ядра. Контрольный Play на 771017 — девять предметов, нет WingGoods и Shuttle. При разработке до отключения пробной сетки на seed 17 проверена сдача одного провода команде и получение 9, 27, 54, 81, 108 помещений к ночам 1, 3, 5, 7, 10. На 10-й не осталось ворот. Изменённый режим GridPreview после отключения повторно не гонялся. 640 путей проверялись только в 0.4. Актуальные ограничения в HANDOFF.md.
+
+## 0.5 · После переработки Wings, Discoveries и Specs
+- `powershell -ExecutionPolicy Bypass -File ./tools/Check-Code.ps1` → `Code checks passed` (0 errors, 0 warnings).
+- Сборка `work/Stage05QA.rbxlx` через Rojo. В Studio Play #1 (`GridPreview` выкл.): `PASS 64 core/61 + 64 wings/62 (12 shapes) / discoveries / coop-domain / cap / wipe`, `HasWingGoods=false`, Output пуст.
+- В Studio Play #2 (`GridPreview=true`, `TestSeed=17`): стадии открылись `6 (10 ворот) → 7 (7) → 9 (8) → 10 (6) → 12 (0 ворот к ночи 10)`. Обнаружено, что стеллаж `Bay` в `service_lane` перекрывал точку подхода у двери якоря; стеллаж сдвинут в `WingWorld.luau`.
+- В Studio Play #3 (после правки `Bay`, `GridPreview=true`, `TestSeed=17`): `PathfindingService` без прыжков — `12/12` залов (вход с приёмки и возврат на Базу) и `25/25` дверных портов, `0` отказов, `0` ворот к ночи 10, Output пуст.
+- Тесты `Discoveries` выполнены на фиктивном адаптере `create(opts)` (живой `DataStoreService` не трогался).
+- **Не проверено:** два реальных клиента в Studio (тесты двух записей в `Run` — это не кооператив), реальная облачная запись `MallDiscoveries_v1`, `StreamingEnabled` (сейчас `false`), физический телефон, геймпад, финальный звук и графика.
+- **Проверено дополнительно (`Threats` + Reset + нагрузка):**
+  - День 1 (6 залов): `2230` descendants / `1636` parts / `38` lights. Ночь 10 (12 залов): `2324` / `1733` / `54`.
+  - Длинные маршруты `PathfindingService` без прыжка: `food_court` 242 студа (96.5 мс), `service_yard` 225 (83.7 мс), `east_arcade` 298 (116.2 мс), `north_pavilion` 199 (100.0 мс).
+  - Живая погоня `Watcher` за игроком в `service_yard` (`170, 52`, `Z > 40`): `headedToWingNotBase=true` (`+10` студов за 4 с).
+  - Сброс персонажа (`LoadCharacterAsync`) в `entry_vestibule`: `before=(69, 2, -46)` → `after=(69, 2, -46)`, `drift=0`.
+  - `Check-Code.ps1`: 0 errors, 0 warnings; Output Studio пуст; место сохранено и закрыто.
+- **Проверено (`Optics` + 20-зальный ТЦ + `Atmosphere`/`Bloom`/`ColorCorrection`):**
+  - `Specs`: `PASS 64 core/64 + 64 wings/64 (20 shapes) / discoveries / coop-domain / cap / wipe`.
+  - Ночь 10 (`GridPreview=true`, `TestSeed=17`): `20/20` залов (туда и до Базы) и `41/41` портов без прыжка, `0` отказов, `0` ворот.
+  - Нагрузка (Ночь 10): `3250` descendants / `2603` parts / `73` PointLights (`StreamingEnabled = false`).
+  - Кадры: `renders/stage05_atrium_day.jpg`, `stage05_atrium_night.jpg`, `stage05_anchor_night.jpg`, `stage05_cinema_night.jpg`, `stage05_grandhall_night.jpg`.
+  - Ограничения: MCP Studio поддерживает только 1 клиента (`start_stop_play`) — тест 2 игроков не проводился и требует ручного Local Server 2 Players; крыловые лампы ночью пока не приглушаются (`Brightness = 0.72`).

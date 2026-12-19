@@ -1,0 +1,42 @@
+{
+  "SeatSide_-1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "SeatFoot_-1": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "SeatArm_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "SeatSide_1": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "SeatFoot_1": {
+    "material": "steel",
+    "hex": "2E3D42"
+  },
+  "SeatArm_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "SeatPan": {
+    "material": "velvet",
+    "hex": "6B2E4E"
+  },
+  "SeatBack": {
+    "material": "velvet",
+    "hex": "6B2E4E"
+  },
+  "SeatShell": {
+    "material": "dark",
+    "hex": "192E36"
+  },
+  "SeatBadge": {
+    "material": "amber",
+    "hex": "FFAC48"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "Radio_Body": {
+    "material": "wood",
+    "hex": "8C5B38"
+  },
+  "Radio_Face": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "Radio_Spk": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "Radio_Dial": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Med_Case": {
+    "material": "med_red",
+    "hex": "A8322E"
+  },
+  "Med_CrossH": {
+    "material": "cream",
+    "hex": "E3DAC5"
+  },
+  "Med_CrossV": {
+    "material": "cream",
+    "hex": "E3DAC5"
+  },
+  "Med_Handle": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "Core_Base": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "Core_Tube": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "Core_Cap": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "Core_Ring_0": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "Core_Ring_1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "Core_Ring_2": {
+    "material": "steel",
+    "hex": "425259"
+  }
+}

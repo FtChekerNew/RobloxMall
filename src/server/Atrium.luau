@@ -24,8 +24,8 @@ function A.build(map, part, sign, lamp, bind)
 	disk(0, cy, 0, 5.25, 0.95, bronze)
 	disk(0, cy, 0, 5, 1.05, dark)
 	disk(0, cy, 0, 4.76, 1.12, chalk)
-	disk(0, cy, 0, 3.8, 1.16, jade)
-	disk(0, cy, 0, 3.68, 1.17, dark)
+	disk(0, cy, 0, 3.85, 1.15, "CFC7B2")
+	disk(0, cy, 0, 3.72, 1.17, "1E3135")
 	for i = 0, 47 do
 		local a = i * math.pi / 24
 		decor(
@@ -43,12 +43,12 @@ function A.build(map, part, sign, lamp, bind)
 	end
 	local hands = {}
 	for _, s in { -1, 1 } do
-		local hand = decor("Hand", 0, cy, 0, 0.15, 3.25, 0.1, amber, M.Neon)
+		local hand = decor("Hand", 0, cy, 0, 0.14, 3.2, 0.09, "E6B463", M.Neon)
 		hands[s] = hand
 		decor("Suspension", s * 3, 24.6, 0, 0.13, 13, 0.13, bronze, M.Metal)
 		decor("Beam", 0, 19.5, s * 0.51, 10, 0.18, 0.18, bronze)
-		sign("М Е Р И Д И А Н", 0, cy + 1.1, s * 0.61, 4.9, 0.7, dark, s, amber)
-		sign("1986", 0, cy - 1.6, s * 0.61, 2, 0.6, dark, s, chalk)
+		sign("М Е Р И Д И А Н", 0, cy + 1.1, -s * 0.61, 4.9, 0.7, "1E3135", s, amber)
+		sign("1986", 0, cy - 1.6, -s * 0.61, 2, 0.6, "1E3135", s, chalk)
 	end
 	disk(0, cy, 0, 0.34, 1.7, bronze)
 	for _, s in { -1, 1 } do
@@ -122,7 +122,7 @@ function A.build(map, part, sign, lamp, bind)
 		decor("Cornice", 0, 14.1, s * 26, 71, 0.18, 0.63, bronze, M.Metal)
 		for i = 1, 3 do
 			local x = s * (23 + i * 3)
-			decor("Sconce", x, 11.6, s * 39, 1.2, 0.15, 1.1, amber, M.Neon)
+			decor("Sconce", x, 11.6, s * 39, 1.0, 0.14, 0.9, "C99252", M.Metal)
 		end
 	end
 	for i = 0, 31 do
@@ -280,6 +280,7 @@ function A.window(shop, x, y, s, width, col, part, sign)
 		Clinic = "24   /   ПОМОЩЬ",
 		Works = "ИНСТРУМЕНТ",
 		Radio = "СТЕРЕО",
+		Optics = "ОПТИКА   /   ЛИНЗЫ",
 		Base = "РЕЗЕРВ",
 	})[shop] or shop
 	sign(title, x, y + 8.6, z, math.min(w, 12), 1.45, col, s, chalk)
@@ -289,6 +290,35 @@ function A.window(shop, x, y, s, width, col, part, sign)
 			prop("Kit", px, y + 3.65, z, 2.75, 2, 1.6, "CE5549")
 			prop("Plus", px, y + 3.65, z - s * 0.85, 1.15, 0.28, 0.1, chalk)
 			prop("Plus", px, y + 3.65, z - s * 0.85, 0.28, 1.15, 0.1, chalk)
+		elseif shop == "Optics" then
+			prop("Stand", px, y + 3.4, z, 0.45, 1.8, 0.45, dark, M.Metal)
+			prop(
+				"LensRing",
+				px,
+				y + 4.9,
+				z,
+				0.55,
+				2.1,
+				2.1,
+				bronze,
+				M.Metal,
+				rot(0, math.pi / 2, 0)
+			).Shape =
+				Enum.PartType.Cylinder
+			local glass = prop(
+				"LensGlass",
+				px,
+				y + 4.9,
+				z - s * 0.12,
+				0.42,
+				1.65,
+				1.65,
+				"8ED4E6",
+				M.Glass,
+				rot(0, math.pi / 2, 0)
+			)
+			glass.Shape = Enum.PartType.Cylinder
+			glass.Transparency = 0.25
 		elseif shop == "Radio" then
 			prop("Stack", px, y + 4.8, z, 2.9, 4.3, 1.9, "78472D", M.Wood)
 			for j = 1, 2 do

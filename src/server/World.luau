@@ -6,7 +6,7 @@ local L = game:GetService("Lighting")
 local V = Vector3.new
 local CF = CFrame.new
 local M = Enum.Material
-local cream, dark, teal, gold, white = "E3DAC5", "192E36", "176A70", "FFAC48", "FFF3D5"
+local cream, dark, teal, gold, white = "CFCFC8", "18242A", "1B5E63", "D89A4B", "EAF0F2"
 local function ingredients(items)
 	local list = {}
 	for key, n in items do
@@ -62,23 +62,23 @@ local function build(run, bind)
 		return p
 	end
 	local function lamp(x, y, z, w, c, emergency)
-		local p = part("Strip", x, y, z, w, 0.18, 0.42, c, M.Neon)
+		local p = part("Strip", x, y, z, w, 0.14, 0.36, c, M.Neon)
 		p.CanCollide = false
 		local l = Instance.new("PointLight")
-		l.Range = 19
+		l.Range = if emergency then 24 else 26
 		l.Color = p.Color
-		l.Shadows = false
+		l.Shadows = emergency == true
 		l.Parent = p
-		lamps[l] = if emergency then 1 else 0
+		lamps[l] = { p = p, emergency = if emergency then 1 else 0, dayColor = p.Color }
 	end
 	local side = run.map.side
 	lane.build(run.map, part, sign, lamp, bind)
-	part("Tile", 0, -0.55, 0, 72, 1, 80, cream, M.Marble)
+	part("Tile", 0, -0.55, 0, 72, 1, 80, "CACBC4", M.Marble)
 	for i = -8, 8 do
-		part("Joint", i * 4, -0.04, 0, 0.035, 0.02, 80, "A69E8C")
+		part("Joint", i * 4, -0.04, 0, 0.035, 0.02, 80, "9DA19C")
 	end
 	for i = -9, 9 do
-		part("Joint", 0, -0.04, i * 4, 72, 0.02, 0.035, "A69E8C")
+		part("Joint", 0, -0.04, i * 4, 72, 0.02, 0.035, "9DA19C")
 	end
 	for _, s in { -1, 1 } do
 		if s == -side then
@@ -121,7 +121,8 @@ local function build(run, bind)
 		end
 		part("Return", s * 6, 0, s * 20, 0.32, 0.04, 39, teal)
 		for z = -36, 36, 8 do
-			part("Guide", s * 8, 0.02, z, 0.3, 0.04, 2, gold, M.Neon).CanCollide = false
+			part("Guide", s * 8, 0.02, z, 0.3, 0.04, 2, "C89852", M.SmoothPlastic).CanCollide =
+				false
 		end
 	end
 	part("Bridge", -side * 29, 15.5, 0, 14, 1, 52, cream)
@@ -149,7 +150,7 @@ local function build(run, bind)
 		part("Grip", side * 29 + dx, 10.8, 4, 0.8, 0.32, 39.6, dark, nil, slope)
 	end
 	sign("02   ↑   РЫНОК", side * 29, 7, 21, 12, 2, teal, -1)
-	part("Ceiling", 0, 33, 0, 72, 1, 82, "B9B7A7")
+	part("Ceiling", 0, 33, 0, 72, 1, 82, "A9ADA8", M.Concrete)
 	for i = 0, 31 do
 		local a = i * math.pi / 16
 		for _, r in { 10, 17 } do
@@ -161,8 +162,8 @@ local function build(run, bind)
 				r * 0.2,
 				0.75,
 				0.65,
-				if r == 10 then gold else teal,
-				if r == 10 then M.Neon else M.Metal,
+				if r == 10 then "B5814B" else teal,
+				M.Metal,
 				CFrame.Angles(0, a, 0)
 			)
 		end
@@ -182,7 +183,7 @@ local function build(run, bind)
 		end
 	end
 	local sky =
-		part("Sky", 0, 32, 0, 0.4, 34, 34, "C4E8EB", M.Neon, CFrame.Angles(0, 0, math.pi / 2))
+		part("Sky", 0, 32, 0, 0.4, 34, 34, "C4E8EB", M.Glass, CFrame.Angles(0, 0, math.pi / 2))
 	sky.Shape = Enum.PartType.Cylinder
 	for _, s in { -1, 1 } do
 		lamp(s * 7, 30, 0, 7, white, false)
@@ -450,9 +451,34 @@ local function build(run, bind)
 		then require(script.Parent.WingWorld)(run, root, part, sign, bind)
 		else function() end
 	local updateArt = art.build(run.map, part, sign, lamp, bind)
+	-- Atmospheric post-processing grounded in 3008 / 99 Nights / A Dusty Trip gameplay frames.
+	local atmo = L:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmo.Parent = L
+	local bloom = L:FindFirstChildOfClass("BloomEffect") or Instance.new("BloomEffect")
+	bloom.Threshold = 1.25
+	bloom.Size = 16
+	bloom.Parent = L
+	local cc = L:FindFirstChildOfClass("ColorCorrectionEffect")
+		or Instance.new("ColorCorrectionEffect")
+	cc.Parent = L
+	-- Warm "campfire" safe-zone heart inside Base (99 Nights contrast against cold dark mall).
+	local hearth = part("BaseHearth", 0, 9.6, 44.5, 4.2, 0.24, 0.9, "FFA852", M.Neon)
+	hearth.CanCollide = false
+	hearth.Transparency = 0.25
+	local hearthLight = Instance.new("PointLight")
+	hearthLight.Color = Color3.fromHex("FF9E44")
+	hearthLight.Range = 36
+	hearthLight.Brightness = 0.45
+	hearthLight.Shadows = true
+	hearthLight.Parent = hearth
+	L.GlobalShadows = true
+	L.ShadowSoftness = 0.35
+	L.EnvironmentDiffuseScale = 0.55
+	L.EnvironmentSpecularScale = 0.50
 	local function phase()
 		local night = run.night
-		sky.Color = Color3.fromHex(if night then "28384F" else "BAE4E6")
+		sky.Color = Color3.fromHex(if night then "0B121B" else "C8DCE3")
+		sky.Transparency = if night then 0.22 else 0.12
 		if boarding:FindFirstChild("exit") then
 			boarding.exit.Enabled = run.exitOpen
 		end
@@ -460,17 +486,57 @@ local function build(run, bind)
 		if lift:FindFirstChild("story") then
 			lift.story.Enabled = night and C.story[run.day] ~= nil
 		end
-		L.ExposureCompensation = if night then -0.5 else -0.8
-		L.ClockTime = if night then 1 else 14
+		local anomaly = run.anomaly
+		L.ExposureCompensation = if anomaly then anomaly.exposure elseif night then -0.28 else -0.18
+		L.ClockTime = if night then 0.6 else 14.0
 		L.Ambient = Color3.fromRGB(
-			if night then 24 else 119,
-			if night then 31 else 122,
-			if night then 50 else 126
+			if night then 18 else 116,
+			if night then 24 else 126,
+			if night then 38 else 134
 		)
-		L.OutdoorAmbient = L.Ambient
-		L.Brightness = if night then 0.25 else 2
-		for l, e in lamps do
-			l.Brightness = if night then e * 0.62 else 0.24
+		L.OutdoorAmbient = Color3.fromRGB(
+			if night then 12 else 108,
+			if night then 18 else 120,
+			if night then 30 else 132
+		)
+		L.Brightness = if night then 0.16 else 2.4
+		atmo.Density = if anomaly then anomaly.atmoDensity elseif night then 0.48 else 0.28
+		atmo.Offset = if night then 0.06 else 0.18
+		atmo.Color = Color3.fromHex(if night then "0E1826" else "CDD8DF")
+		atmo.Decay = Color3.fromHex(if night then "050910" else "8D9FA9")
+		atmo.Glare = if night then 0.06 else 0.08
+		atmo.Haze = if night then 2.0 else 1.15
+		bloom.Intensity = if night then 0.14 else 0.10
+		cc.Contrast = if night then 0.16 else 0.08
+		cc.Saturation = if night then -0.14 else -0.06
+		cc.TintColor = Color3.fromHex(if night then "C7D8EB" else "F5F7F8")
+		hearthLight.Brightness = if night then 1.85 else 0.35
+		hearthLight.Range = if night then 36 else 26
+		for l, info in lamps do
+			if night then
+				if info.emergency == 1 then
+					l.Enabled = true
+					l.Brightness = 0.38
+					l.Range = 24
+					l.Color = Color3.fromHex("E09A50")
+					info.p.Color = Color3.fromHex("CC8440")
+					info.p.Material = M.Neon
+				else
+					l.Enabled = true
+					l.Brightness = 0.04
+					l.Range = 14
+					l.Color = Color3.fromHex("2A3945")
+					info.p.Color = Color3.fromHex("263038")
+					info.p.Material = M.SmoothPlastic
+				end
+			else
+				l.Enabled = true
+				l.Brightness = 0.42
+				l.Range = 28
+				l.Color = info.dayColor
+				info.p.Color = info.dayColor
+				info.p.Material = M.Neon
+			end
 		end
 		drops:ClearAllChildren()
 		refreshWings()
@@ -490,11 +556,11 @@ local function build(run, bind)
 				1.35,
 				1.6,
 				if night
-					then "76FFE9"
+					then "5DAFA3"
 					elseif item == "kit" then "A22F28"
 					elseif item == "radio" then dark
 					else gold,
-				if night then M.Neon else M.Metal
+				M.Metal
 			)
 			p.Parent = drops
 			local function detail(dx, dy, w, h, c)
@@ -538,6 +604,10 @@ local function build(run, bind)
 			for i, p in shutters do
 				p.Transparency = if i <= (if run.night then 3 else 1) + run.armor / 25 then 0 else 1
 				p.CanCollide = false
+			end
+			-- Gentle breathing warmth inside the Base safe zone at night.
+			if run.night then
+				hearthLight.Brightness = 1.75 + math.sin(os.clock() * 2.2) * 0.18
 			end
 		end,
 	}

@@ -1,0 +1,110 @@
+{
+  "L_Foot_-1": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "L_Shin_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Knee_-1": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_Thigh_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Foot_1": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "L_Shin_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Knee_1": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_Thigh_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Spine": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "L_Rib_0": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_Rib_1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_Rib_2": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_Rib_3": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_Head": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "L_Sensor": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_EarFin_-1": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_EarFrame_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Shoulder_-1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_Arm_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Wrist_-1": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_Claw_-1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_EarFin_1": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_EarFrame_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Shoulder_1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "L_Arm_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "L_Wrist_1": {
+    "material": "cyan_glow",
+    "hex": "78FFEE"
+  },
+  "L_Claw_1": {
+    "material": "steel",
+    "hex": "425259"
+  }
+}

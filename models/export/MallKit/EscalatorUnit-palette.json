@@ -1,0 +1,126 @@
+{
+  "Step_0": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_0": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_1": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_2": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_2": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_3": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_3": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_4": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_4": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_5": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_5": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_6": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_6": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_7": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_7": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_8": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_8": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_9": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_9": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_10": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_10": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "Step_11": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "StepEdge_11": {
+    "material": "amber",
+    "hex": "FFAC48"
+  },
+  "EscTruss": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "EscSkirt_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "EscGlass_-1": {
+    "material": "glass",
+    "hex": "9ED4E0"
+  },
+  "EscRail_-1": {
+    "material": "rubber",
+    "hex": "14171A"
+  },
+  "EscSkirt_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "EscGlass_1": {
+    "material": "glass",
+    "hex": "9ED4E0"
+  },
+  "EscRail_1": {
+    "material": "rubber",
+    "hex": "14171A"
+  }
+}

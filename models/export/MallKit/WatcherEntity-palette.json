@@ -1,0 +1,102 @@
+{
+  "W_Foot_-1": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "W_Shin_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_Knee_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "W_Thigh_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_Foot_1": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "W_Shin_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_Knee_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "W_Thigh_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_Pelvis": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "W_Torso": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_ChestPlate": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "W_ChestCore": {
+    "material": "red_glow",
+    "hex": "FF4826"
+  },
+  "W_Neck": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "W_Head": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "W_Visor": {
+    "material": "red_glow",
+    "hex": "FF4826"
+  },
+  "W_Shoulder_-1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "W_ArmJoint_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "W_UpperArm_-1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_Elbow_-1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "W_ForeArm_-1": {
+    "material": "dark",
+    "hex": "16242B"
+  },
+  "W_Shoulder_1": {
+    "material": "steel",
+    "hex": "425259"
+  },
+  "W_ArmJoint_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "W_UpperArm_1": {
+    "material": "chassis",
+    "hex": "232A30"
+  },
+  "W_Elbow_1": {
+    "material": "bronze",
+    "hex": "B5814B"
+  },
+  "W_ForeArm_1": {
+    "material": "dark",
+    "hex": "16242B"
+  }
+}

@@ -164,40 +164,54 @@ local function start()
 	workspace:SetAttribute("Seed", run.map.seed)
 	world = build(run, bind)
 	for _, pl in Players:GetPlayers() do
-		run:join(pl.UserId)
-		task.spawn(function()
-			pl:LoadCharacterAsync()
-		end)
+		if run:join(pl.UserId) then
+			task.spawn(function()
+				pl:LoadCharacterAsync()
+			end)
+		end
 	end
 end
 local function join(pl)
-	local p = run:join(pl.UserId)
+	local p, reason = run:join(pl.UserId)
+	if not p then
+		message(pl, reason or "Сервер полон")
+		return
+	end
 	task.spawn(D.load, pl.UserId)
 	pl.CharacterAdded:Connect(function(ch)
-		local hr = ch:WaitForChild("HumanoidRootPart", 10)
-		if not hr or ch ~= pl.Character then
-			return
-		end
 		local current = run.players[pl.UserId]
-		ch:PivotTo(
-			if current and current.lastPosition then current.lastPosition else CFrame.new(0, 4, 46)
-		)
+		if current then
+			current.restoring = ch
+		end
+		local hr = ch:WaitForChild("HumanoidRootPart", 10)
 		local humanoid = ch:WaitForChild("Humanoid", 5)
-		if not humanoid or ch ~= pl.Character or current ~= run.players[pl.UserId] then
+		if not hr or not humanoid or ch ~= pl.Character or current ~= run.players[pl.UserId] then
+			if current and current.restoring == ch then
+				current.restoring = nil
+			end
 			return
 		end
-		if current then
-			humanoid.Health = current.hp
+		-- Wait a tick so engine SpawnLocation placement cannot overwrite PivotTo
+		-- (which would otherwise allow an instant Reset-teleport back to Base).
+		task.wait()
+		if current.restoring == ch then
+			current.restoring = nil
 		end
-		if current and current.evacuated then
+		if ch ~= pl.Character or current ~= run.players[pl.UserId] then
+			return
+		end
+		humanoid.Health = current.hp
+		if current.evacuated then
 			hr.Anchored = true
 			ch:PivotTo(CFrame.new(0, 25, 0))
-		elseif current and current.down then
-			local h = ch:WaitForChild("Humanoid")
-			h.WalkSpeed = 0
-			h.JumpHeight = 0
-			h.JumpPower = 0
-			bind(hr, "Поднять", pl.DisplayName, "revive", pl)
+		else
+			ch:PivotTo(if current.lastPosition then current.lastPosition else CFrame.new(0, 4, 46))
+			if current.down then
+				humanoid.WalkSpeed = 0
+				humanoid.JumpHeight = 0
+				humanoid.JumpPower = 0
+				bind(hr, "Поднять", pl.DisplayName, "revive", pl)
+			end
 		end
 	end)
 	refresh(pl, p)
@@ -248,7 +262,7 @@ while true do
 			if math.abs(h.Health - p.hp) > 0.01 then
 				h.Health = p.hp
 			end
-			if hr.Position.Y > 0 then
+			if hr.Position.Y > 0 and not p.restoring then
 				p.lastPosition = hr.CFrame
 			end
 		end
@@ -286,6 +300,7 @@ while true do
 			elseif run.lureUntil > run.clock then "Эфир · " .. math.ceil(
 				run.lureUntil - run.clock
 			) .. " с"
+			elseif run.night and run.anomaly then run.anomaly.hint
 			elseif run.night and C.story[run.day] then C.story[run.day].hint
 			elseif
 				run.exitOpen
@@ -303,7 +318,11 @@ while true do
 	workspace:SetAttribute("ThreatMeters", distance)
 	workspace:SetAttribute("PulseOn", run.stunnedUntil > run.clock)
 	workspace:SetAttribute("Radar", radar)
-	workspace:SetAttribute("Halls", if run.map.preview then run.columns * Wings.depth else nil)
+	workspace:SetAttribute(
+		"Halls",
+		if run.map.preview then #Wings.openRooms(run.map.wings, run.wingNight or 0) else nil
+	)
+	workspace:SetAttribute("HallsTotal", if run.map.preview then #run.map.wings.rooms else nil)
 	workspace:SetAttribute("NextWing", if run.map.preview then run.nextSector else nil)
 	workspace:SetAttribute("SharedWire", run.depot.wire)
 	workspace:SetAttribute("SharedSteel", run.depot.steel)

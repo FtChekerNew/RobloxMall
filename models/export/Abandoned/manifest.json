@@ -1,0 +1,26 @@
+{
+  "AbandonedCart": {
+    "parts": 45,
+    "verts": 856
+  },
+  "CollapsedShelf": {
+    "parts": 18,
+    "verts": 528
+  },
+  "BrokenVending": {
+    "parts": 29,
+    "verts": 904
+  },
+  "DecayedBench": {
+    "parts": 22,
+    "verts": 680
+  },
+  "DeadPlanter": {
+    "parts": 24,
+    "verts": 1504
+  },
+  "CeilingLampRig": {
+    "parts": 8,
+    "verts": 192
+  }
+}
