@@ -1,0 +1,1 @@
+{"name":"RobloxMall","tree":{"$className":"DataModel","ReplicatedStorage":{"MallShared":{"$path":"src/shared"}},"ServerScriptService":{"MallServer":{"$path":"src/server"}},"StarterPlayer":{"StarterPlayerScripts":{"MallClient":{"$path":"src/client"}}}}}

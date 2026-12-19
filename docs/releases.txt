@@ -1,0 +1,7 @@
+https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/rojo-7.8.1-windows-x86_64.zip sha256:24e97b03021afe7a24f32823098bb32b050f79b861d2eeb7247c1e491f146ee4
+https://github.com/rojo-rbx/rojo/releases/download/v7.8.1/Rojo.rbxm sha256:34025530f334bdd317bc3a4db930234192beec3130c3e31a204dce8ed6577e73
+https://github.com/JohnnyMorganz/StyLua/releases/download/v2.7.0/stylua-windows-x86_64.zip sha256:137708771affeb81cafae6f16fdc34c8c180a9948f7fb1782379bc46edc43c50
+https://github.com/Kampfkarren/selene/releases/download/0.33.0/selene-0.33.0-windows.zip sha256:6f8f04a0958bc2a68ba7c2498db38395f31621c871d9a39a34d3d864e6b12795
+https://github.com/JohnnyMorganz/luau-lsp/releases/download/1.71.0/luau-lsp-win64.zip sha256:161e790671463b39b2f5060df1846c2e7cb1caa62bb579d0e49c695045cf1693
+https://download.blender.org/release/Blender4.5/blender-4.5.18-windows-x64.zip a30713554b8fe83e92114d7792a75cbc5204333b6edd886852c82195572a6c34
+https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau sha256:e722cb7e0c4f50402f29c1d60d45fa9be107a5166627b0d3fa503c307df4069f
