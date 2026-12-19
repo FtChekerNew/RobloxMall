@@ -2,6 +2,9 @@
 local Players = game:GetService("Players")
 local studio = game:GetService("RunService"):IsStudio()
 local C = require(script.Parent.Catalog)
+local I = require(script.Parent.Inventory)
+local Wings = require(script.Parent.Wings)
+require(script.Parent.Rules).validate(C)
 local Run = require(script.Parent.Run)
 local Layout = require(script.Parent.Layout)
 local build = require(script.Parent.World)
@@ -18,17 +21,7 @@ local function tell(t)
 	end
 end
 local function refresh(pl, p)
-	local keys = {}
-	for k, n in p.bag do
-		if n > 0 then
-			table.insert(keys, k)
-		end
-	end
-	table.sort(keys)
-	if not table.find(keys, p.selected) then
-		p.selected = keys[1]
-	end
-	local k = p.selected
+	local k = I.select(p, false)
 	pl:SetAttribute(
 		"Item",
 		if k then C.items[k][1] .. " ×" .. p.bag[k] .. "  ›" else "Рюкзак пуст"
@@ -36,6 +29,9 @@ local function refresh(pl, p)
 	pl:SetAttribute("Down", p.down)
 	pl:SetAttribute("Job", if p.job then math.ceil(p.job.at - run.clock) else nil)
 	local known = D.known[pl.UserId] or {}
+	for key in known do
+		p.unlocks[key] = true
+	end
 	pl:SetAttribute("Lift", known.Lift == true)
 	pl:SetAttribute("Evacuated", p.evacuated)
 	pl:SetAttribute("Saved", if p.saved then C.items[p.saved][1] else nil)
@@ -98,7 +94,7 @@ local function bind(obj, label, title, a, k)
 			if a == "bridge" then
 				world.update()
 				tell(result)
-			elseif a == "meet" or a == "pulse" or a == "lure" then
+			elseif a == "donate" or a == "meet" or a == "pulse" or a == "lure" then
 				tell(result)
 			elseif a == "take" then
 				obj:Destroy()
@@ -123,11 +119,11 @@ local function hit(hr, dmg)
 	end
 	local p = run.players[pl.UserId]
 	local h = hr.Parent:FindFirstChildOfClass("Humanoid")
-	if not p or not h or p.down or p.evacuated or (p.protectedUntil or 0) > os.clock() then
+	if not h or not run:damage(p, dmg, os.clock()) then
 		return
 	end
-	h.Health = math.max(1, h.Health - dmg)
-	if h.Health <= 1 then
+	h.Health = p.hp
+	if p.down then
 		p.down = true
 		h.WalkSpeed = 0
 		h.JumpPower = 0
@@ -151,16 +147,7 @@ event.OnServerEvent:Connect(function(pl)
 			stand(pl)
 		end
 	else
-		local ks = {}
-		for k, n in p.bag do
-			if n > 0 then
-				table.insert(ks, k)
-			end
-		end
-		table.sort(ks)
-		if #ks > 0 then
-			p.selected = ks[(table.find(ks, p.selected) or 0) % #ks + 1]
-		end
+		I.select(p, true)
 	end
 	refresh(pl, p)
 end)
@@ -170,7 +157,9 @@ local function start()
 		world.root:Destroy()
 	end
 	local seed = if studio then workspace:GetAttribute("TestSeed") else nil
-	run = Run.new(Layout.generate(seed or math.random(1, 999999)))
+	local map = Layout.generate(seed or math.random(1, 999999))
+	map.preview = studio and workspace:GetAttribute("GridPreview") == true
+	run = Run.new(map)
 	run.clock = 0
 	workspace:SetAttribute("Seed", run.map.seed)
 	world = build(run, bind)
@@ -189,8 +178,17 @@ local function join(pl)
 		if not hr or ch ~= pl.Character then
 			return
 		end
-		ch:PivotTo(CFrame.new(0, 4, 46))
 		local current = run.players[pl.UserId]
+		ch:PivotTo(
+			if current and current.lastPosition then current.lastPosition else CFrame.new(0, 4, 46)
+		)
+		local humanoid = ch:WaitForChild("Humanoid", 5)
+		if not humanoid or ch ~= pl.Character or current ~= run.players[pl.UserId] then
+			return
+		end
+		if current then
+			humanoid.Health = current.hp
+		end
 		if current and current.evacuated then
 			hr.Anchored = true
 			ch:PivotTo(CFrame.new(0, 25, 0))
@@ -210,10 +208,7 @@ for _, pl in Players:GetPlayers() do
 	join(pl)
 end
 Players.PlayerRemoving:Connect(function(pl)
-	local p = run.players[pl.UserId]
-	if p then
-		p.online = false
-	end
+	run:leave(pl.UserId)
 	task.spawn(D.flush, pl.UserId)
 end)
 if studio then
@@ -221,7 +216,6 @@ if studio then
 		workspace:SetAttribute("Tests", require(script.Parent.Specs)())
 	end)
 end
-local lost = 0
 while true do
 	local dt = task.wait(0.2)
 	local online = Players:GetPlayers()
@@ -229,43 +223,38 @@ while true do
 		continue
 	end
 	local speed = if studio then math.clamp(workspace:GetAttribute("TestSpeed") or 1, 0, 100) else 1
-	run.clock += dt * speed
-	run.left -= dt * speed
-	local up = 0
-	local active = 0
+	local transition = run:step(dt, speed)
+	if transition == "lost" or transition == "evacuated" then
+		start()
+		tell(
+			if transition == "lost"
+				then "Команда пала · новый забег"
+				else "Эвакуация завершена · новый забег"
+		)
+		continue
+	end
 	for _, pl in online do
 		local p = run.players[pl.UserId]
 		if not p then
 			continue
 		end
-		if not p.evacuated then
-			active += 1
-		end
-		if not p.down and not p.evacuated then
-			up += 1
-		end
 		if run:finish(p) then
 			message(pl, "Заказ готов")
 		end
+		local ch = pl.Character
+		local hr = ch and ch:FindFirstChild("HumanoidRootPart")
+		local h = ch and ch:FindFirstChildOfClass("Humanoid")
+		if hr and h and h.Health > 0 and not p.evacuated then
+			if math.abs(h.Health - p.hp) > 0.01 then
+				h.Health = p.hp
+			end
+			if hr.Position.Y > 0 then
+				p.lastPosition = hr.CFrame
+			end
+		end
 		refresh(pl, p)
 	end
-	if active == 0 then
-		lost = 0
-		start()
-		tell("Эвакуация завершена · новый забег")
-		continue
-	elseif up == 0 then
-		lost += dt
-		if lost > 6 then
-			lost = 0
-			start()
-			tell("Команда пала · новый забег")
-		end
-	else
-		lost = 0
-	end
-	if run.left <= 0 and up > 0 then
-		run:phase()
+	if transition == "night" or transition == "dawn" then
 		world.phase()
 		if run.night then
 			threats(world, run, hit)
@@ -314,6 +303,10 @@ while true do
 	workspace:SetAttribute("ThreatMeters", distance)
 	workspace:SetAttribute("PulseOn", run.stunnedUntil > run.clock)
 	workspace:SetAttribute("Radar", radar)
+	workspace:SetAttribute("Halls", if run.map.preview then run.columns * Wings.depth else nil)
+	workspace:SetAttribute("NextWing", if run.map.preview then run.nextSector else nil)
+	workspace:SetAttribute("SharedWire", run.depot.wire)
+	workspace:SetAttribute("SharedSteel", run.depot.steel)
 	workspace:SetAttribute("Night", run.night)
 	workspace:SetAttribute("Day", run.day)
 	workspace:SetAttribute("Left", math.ceil(run.left))

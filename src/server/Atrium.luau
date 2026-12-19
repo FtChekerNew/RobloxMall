@@ -281,7 +281,7 @@ function A.window(shop, x, y, s, width, col, part, sign)
 		Works = "ИНСТРУМЕНТ",
 		Radio = "СТЕРЕО",
 		Base = "РЕЗЕРВ",
-	})[shop]
+	})[shop] or shop
 	sign(title, x, y + 8.6, z, math.min(w, 12), 1.45, col, s, chalk)
 	for i = -1, 1 do
 		local px = x + i * 3.2

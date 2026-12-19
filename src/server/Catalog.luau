@@ -1,5 +1,11 @@
 --!strict
 return {
+	maxPlayers = 4,
+	wipeGrace = 6,
+	finale = 15,
+	shopPool = { "Radio", "Clinic", "Works" },
+	build = { armorCost = 10, armorGain = 50, maxArmor = 150, bridgeWire = 2 },
+	daily = { purchases = 1, cashRepairs = 1 },
 	day = 140,
 	night = 70,
 	shops = {
@@ -25,6 +31,13 @@ return {
 		core = { "Реле", 24 },
 	},
 	recipes = {
+		relay = {
+			label = "Собрать реле",
+			need = { steel = 1, wire = 2 },
+			give = { core = 1 },
+			time = 20,
+			requires = "Lift",
+		},
 		salvage = {
 			label = "Разобрать",
 			need = { radio = 1 },
@@ -63,7 +76,7 @@ return {
 			flag = "Lift",
 			reward = "core",
 			hint = "01 · вызовите грузовой лифт",
-			text = "Пропуск −1 · внизу осталась смена",
+			text = "Пропуск −1 · открыт чертёж реле",
 		},
 		[10] = {
 			flag = "Signal",
@@ -75,7 +88,7 @@ return {
 			flag = "Exit",
 			reward = "kit",
 			hint = "01 · откройте выезд у лифта",
-			text = "Выезд открыт · выберите путь у лифта",
+			text = "Аптечка · выезд откроется на рассвете",
 		},
 	},
 }

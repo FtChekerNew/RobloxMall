@@ -108,6 +108,17 @@ while task.wait(0.2) do
 		elseif
 			sec < 25 and not workspace:GetAttribute("Night")
 		then "Закрытие · вернитесь к ставням"
+		elseif workspace:GetAttribute("Halls") and sec % 16 < 4 then "Галереи · " .. get(
+			"Halls"
+		) .. "/108" .. (if workspace:GetAttribute("NextWing")
+			then " · ночь " .. get("NextWing")
+			else " · всё открыто")
+		elseif
+			sec % 16 < 7 and get("SharedWire") + get("SharedSteel") > 0
+		then "Стройка · провод "
+			.. get("SharedWire")
+			.. " / сталь "
+			.. get("SharedSteel")
 		elseif pl:GetAttribute("Saved") and sec % 10 < 4 then "Сейф · " .. pl:GetAttribute(
 			"Saved"
 		)

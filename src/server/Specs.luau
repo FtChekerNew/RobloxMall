@@ -67,7 +67,13 @@ return function()
 	r.loot[3] = "core"
 	r:act(a, "take", 2)
 	r:phase()
-	assert(not next(r.loot) and a.bag.core == 2 and r:join(1) == a, "Specs check 1568")
+	assert(
+		not r.loot[3]
+			and r.loot[r.serial * #r.slots + 1] ~= nil
+			and a.bag.core == 2
+			and r:join(1) == a,
+		"Specs check 1568"
+	)
 	b.down = true
 	r:act(a, "revive", b)
 	assert(not b.down, "Specs check 1671")

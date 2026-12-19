@@ -19,7 +19,7 @@ local function build(run, bind)
 	local root = Instance.new("Model")
 	root.Name = "Meridian"
 	root.Parent = workspace
-	local lamps, shutters, spots = {}, {}, {}
+	local lamps, shutters = {}, {}
 	local function part(name, x, y, z, w, h, d, c, mat, rot)
 		local p = Instance.new("Part")
 		p.Name = name
@@ -355,14 +355,27 @@ local function build(run, bind)
 				sign(if d == 1 then "02" else "01", px, y + 2, s * 54.4, 5, 2, dark, s)
 				shelf(d * 27, y, s * 51, r.id, col)
 			end
-			for i, item in shop.stock do
-				table.insert(spots, { x = x + (i - 2) * 6, y = y + 4, z = s * 54, item = item })
-			end
 		else
 			for _, d in { -1, 1 } do
 				sign("01", d * 10, 6.6, 39.2, 5.5, 4, teal, 1, white)
 				sign("УБЕЖИЩЕ", d * 10, 3.8, 39.2, 5.5, 1.35, dark, 1, gold)
 			end
+			local bin = part("Supply", -13, 3, 54, 4, 3, 2, teal)
+			bind(
+				bin,
+				"Внести для команды",
+				"Сталь или провод · стройка",
+				"donate"
+			)
+			local tech = part("RelayBench", 13, 3, 54, 4, 3, 2, dark)
+			local bp = C.recipes.relay
+			bind(
+				tech,
+				bp.label .. " · " .. bp.time .. " с",
+				ingredients(bp.need) .. " · чертёж 05",
+				"craft",
+				"relay"
+			)
 			for i, key in C.stations do
 				local bx = (i - 2) * 6
 				local b = part("Bench", bx, 4, 54, 4, 1.5, 2, dark)
@@ -433,6 +446,9 @@ local function build(run, bind)
 	local drops = Instance.new("Folder")
 	drops.Name = "Goods"
 	drops.Parent = root
+	local refreshWings = if run.map.preview
+		then require(script.Parent.WingWorld)(run, root, part, sign, bind)
+		else function() end
 	local updateArt = art.build(run.map, part, sign, lamp, bind)
 	local function phase()
 		local night = run.night
@@ -457,13 +473,14 @@ local function build(run, bind)
 			l.Brightness = if night then e * 0.62 else 0.24
 		end
 		drops:ClearAllChildren()
-		for i, spot in spots do
-			if night and i ~= (run.day + run.map.seed) % #spots + 1 then
+		refreshWings()
+		for i = 1, run.coreCount do
+			local spot = run.slots[i]
+			local key = run.serial * #run.slots + i
+			local item = run.loot[key]
+			if not item then
 				continue
 			end
-			local key = run.serial * 100 + i
-			local item = if night then "core" else spot.item
-			run.loot[key] = item
 			local p = part(
 				"Item",
 				spot.x,

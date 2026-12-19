@@ -1,4 +1,6 @@
 --!nonstrict
+local C = require(script.Parent.Catalog)
+local Wings = require(script.Parent.Wings)
 local Layout = {}
 local function make(seed, fallback)
 	local rng = Random.new(seed)
@@ -7,7 +9,7 @@ local function make(seed, fallback)
 	end
 	local side = pick()
 	local rooms = { { id = "Base", z = 1, y = 0, x = 0 } }
-	local ids = { "Radio", "Clinic", "Works" }
+	local ids = table.clone(C.shopPool)
 	for i = 1, 3 do
 		local id = table.remove(ids, if fallback then 1 else rng:NextInteger(1, #ids))
 		table.insert(
@@ -53,18 +55,22 @@ local function make(seed, fallback)
 	local vendor = if pick() == 1 then "north" else "south"
 	return {
 		seed = seed,
+		wings = Wings.create(seed, -side, fallback),
 		shortcut = { "crossNorth", "crossSouth" },
 		rooms = rooms,
 		side = side,
 		nodes = nodes,
 		edges = edges,
 		vendor = vendor,
-		offer = rng:NextInteger(1, 2),
+		offer = rng:NextInteger(1, #C.vendors),
 		markup = rng:NextInteger(0, 3),
 		fallback = fallback,
 	}
 end
 function Layout.valid(m)
+	if not Wings.validate(m.wings) or m.wings.side ~= -m.side then
+		return false
+	end
 	local seen = { Base = true }
 	local dock, hatch = m.nodes.dock, m.nodes.hatch
 	if
@@ -95,8 +101,17 @@ function Layout.valid(m)
 			end
 		end
 	end
-	local occupied = {}
+	local occupied, shops = {}, {}
 	for _, r in m.rooms do
+		if
+			shops[r.id]
+			or (r.id ~= "Base" and not C.shops[r.id])
+			or math.abs(r.z) ~= 1
+			or m.nodes[r.id] ~= Vector3.new(r.x, r.y, r.z * 51)
+		then
+			return false
+		end
+		shops[r.id] = true
 		local key = r.y * 10 + r.z
 		if occupied[key] or math.abs(r.x) > 12 or not seen[r.id] or (r.y ~= 0 and r.y ~= 16) then
 			return false
@@ -108,7 +123,13 @@ function Layout.valid(m)
 			return false
 		end
 	end
-	return #m.rooms == 4 and seen[m.vendor] == true
+	return #m.rooms == 4
+		and shops.Base
+		and m.rooms[1].id == "Base"
+		and m.rooms[2].y == 0
+		and m.rooms[2].z == -1
+		and seen[m.vendor] == true
+		and C.vendors[m.offer] ~= nil
 end
 function Layout.generate(seed)
 	local m = make(seed, false)

@@ -34,7 +34,20 @@ function lane.build(map, part, sign, lamp, bind)
 	local len = front - back
 	part("ServiceFloor", x, -0.55, mid, 16, 1, len, "616968", M.Concrete)
 	part("ServiceRoof", x, 13, mid, 16, 1, len, dark, M.Metal)
-	segment(part, s * 52, back, front, 13)
+	if map.preview then
+		lane.portal(
+			part,
+			sign,
+			s * 52,
+			back,
+			front,
+			13,
+			Vector3.new(s * 52, 0, -40),
+			"ГАЛЕРЕИ   A–L"
+		)
+	else
+		segment(part, s * 52, back, front, 13)
+	end
 	part("Bulkhead", x, 6.5, back, 16, 13, 1, wall, M.Concrete)
 	part("Bulkhead", x, 6.5, front, 16, 13, 1, wall, M.Concrete)
 	for _, dx in { -3, 3 } do
